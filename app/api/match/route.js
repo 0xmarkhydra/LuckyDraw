@@ -3,6 +3,7 @@ import {NextResponse} from 'next/server';
 import {randomBytes} from 'node:crypto';
 import {db,account,normalizePhone} from '../../../lib/db';
 import {drawQuotaHashes,devicePattern} from '../../../lib/draw-quota';
+import {questMove} from '../../../lib/quest';
 import {createBoard,move} from '../../../lib/match3';
 import {validSlug,verifyWidgetToken} from '../../../lib/widget';
 export const dynamic='force-dynamic';
@@ -10,7 +11,7 @@ const json=(body,status=200)=>NextResponse.json(body,{status,headers:{'Cache-Con
 const fail=(error,status=400)=>json({error},status);
 const messages={GAME_CLOSED:'Chiến dịch chưa mở hoặc đã kết thúc.',PLAY_LIMIT:'Số điện thoại đã sử dụng lượt chơi.',CAMPAIGN_LIMIT:'Chiến dịch đã hết lượt.',WIDGET_DISABLED:'Widget không còn khả dụng.',MATCH_ENDED:'Đã hết thời gian.',STALE_MOVE:'Trạng thái đã thay đổi.',MOVE_RATE:'Thao tác quá nhanh.',INVALID_REQUEST:'Phiên chơi không hợp lệ.'};
 const publicSession=s=>({board:s.board,score:s.score,seq:s.seq,expiresAt:s.expires_at,serverNow:Date.now()});
-const config=(c,slug)=>c.from('settings').select('id,slug,title,description,game_type,active,starts_at,ends_at,match_seconds,match_finalized_at,match_rewards,max_total_plays').eq('slug',slug).eq('game_type','match3').maybeSingle();
+const config=(c,slug)=>c.from('settings').select('id,slug,title,description,game_type,match_variant,active,starts_at,ends_at,match_seconds,match_finalized_at,match_rewards,max_total_plays').eq('slug',slug).eq('game_type','match3').maybeSingle();
 const mask=p=>p.slice(0,3)+'******'+p.slice(-3);
 export async function GET(req){
  try{
@@ -32,13 +33,13 @@ export async function POST(req){
  const c=db();
  if(b.action==='move'){
   if(!Number.isInteger(b.seq)||!Number.isInteger(b.a)||!Number.isInteger(b.b))return fail('Yêu cầu không hợp lệ.');
-  const {data:s,error}=await c.from('match_sessions').select('id,campaign_id,board,score,seq,expires_at,settings!match_sessions_campaign_id_fkey!inner(slug,game_type)').eq('id',b.id).eq('settings.slug',b.slug).eq('settings.game_type','match3').maybeSingle();if(error)throw Error();if(!s)return fail('Không tìm thấy phiên chơi.',404);
+  const {data:s,error}=await c.from('match_sessions').select('id,campaign_id,board,score,seq,expires_at,settings!match_sessions_campaign_id_fkey!inner(slug,game_type,match_variant)').eq('id',b.id).eq('settings.slug',b.slug).eq('settings.game_type','match3').maybeSingle();if(error)throw Error();if(!s)return fail('Không tìm thấy phiên chơi.',404);
   if(Date.parse(s.expires_at)<=Date.now())return fail(messages.MATCH_ENDED,409);
   if(s.seq!==b.seq)return json({...session(s),conflict:true},409);
-  const result=move(s.board,randomBytes(4).readUInt32LE(),b.a,b.b);if(!result)return json({...session(s),invalid:true});
+  const result=(s.settings.match_variant==='quest'?questMove:move)(s.board,randomBytes(4).readUInt32LE(),b.a,b.b);if(!result)return json({...session(s),invalid:true});
   const {data,error:moveError}=await c.rpc('match_move',{p_id:s.id,p_campaign:s.campaign_id,p_seq:s.seq,p_board:result.board,p_rng:result.rng,p_delta:result.score});
   if(moveError)return fail(messages[moveError.message]||'Không lưu được lượt ghép.',409);
-  return json({...session(data),combo:result.combo,delta:result.score,stages:result.stages,cooldownMs:Math.max(0,200-(Date.now()-Date.parse(data.score_at)))});
+  return json({...session(data),combo:result.combo,delta:result.score,stages:result.stages.slice(0,3).map(({removed,board,falls,delta})=>({removed:[...removed],board,falls,delta})),cooldownMs:Math.max(0,200-(Date.now()-Date.parse(data.score_at)))});
  }
  const {data:cfg,error}=await config(c,b.slug);if(error)throw Error();if(!cfg)return fail('Không tìm thấy game.',404);
  if(b.action==='start'){
