@@ -1,10 +1,10 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
-import {Play,Trophy,Volume2,VolumeX,House,BookOpen} from 'lucide-react';
+import QuestScene,{QuestTile} from '../../quest-scene';
 import {createBoard,adjacent} from '../../../lib/match3';
 import {questNames as names,questHint,questMove} from '../../../lib/quest';
 import {createMatchAudio} from '../../../lib/match-audio';
-import './quest.css';
+
 
 
 const worlds=['Miền khám phá','Miền tư duy','Miền sáng tạo','Miền chinh phục'];
@@ -77,34 +77,26 @@ export default function Quest(){
   skip.current=Math.max(Math.abs(x),Math.abs(y))>12;
   if(skip.current)void move(p.i,p.i+(Math.abs(x)>Math.abs(y)?Math.sign(x):8*Math.sign(y)));
  }
- return <main className={'quest world'+world}><section className={'q-panel '+screen}>
- {screen==='home'&&<>
- <img className="q-cover" src="/quest/cover.webp" alt="Archimedes Books · Knowledge Quest · Hành trình chinh phục tri thức"/>
- <button className="q-gold" onClick={start}><Play fill="currentColor"/> Bắt đầu</button>
- <nav><button onClick={()=>show('guide')}><BookOpen/> Cách chơi</button><button onClick={()=>show('top')}><Trophy/> Top 20</button></nav>
- </>}
- {screen==='play'&&<>
- <header><img src="/quest/owl.webp" alt="Reka"/><div>{worlds[world]}<br/><small>Cấp {level} · Knowledge Quest</small></div>
- <button aria-label={sound?'Tắt âm':'Bật âm'} onClick={()=>mute(!sound)}>{sound?<Volume2/>:<VolumeX/>}</button></header>
- <div className="q-stats"><span>Điểm <b>{fmt(game.score)}</b></span><span>Thời gian <b style={{color:seconds<=10?'#ffbdbd':'white'}}>{seconds>=60?'01':'00'}:{String(Math.min(seconds,90)%60).padStart(2,'0')}</b></span></div>
- <progress max="90" value={Math.min(90,seconds)} aria-label="Thời gian còn lại"/>
- <div className="q-grid" onPointerCancel={()=>touch.current=null}>
+ return <main className="quest">
+ {screen!=='guide'&&<QuestScene screen={screen} local rank={rank} score={game?.score} seconds={seconds} sound={sound} toggle={()=>mute(!sound)}
+ rows={history.rows.map((score,i)=>({score,rank:i+1}))} onTop={()=>show('top')} onClose={()=>show('home')} onHelp={()=>show('guide')} onStart={start}
+ note={!saved?'Điểm chỉ lưu trong phiên này':screen==='play'?worlds[world]+' · Cấp '+level:undefined}>
+ {screen==='play'&&<div className="q-grid" onPointerCancel={()=>touch.current=null}>
  {(stage||game).board.map((v,i)=><button key={i} disabled={!active} aria-label={names[v]+' '+(i+1)} aria-pressed={selected===i}
  className={'q'+v+(hint.includes(i)?' lit':'')+(stage?.removed.has(i)&&!stage.falls?' pop':'')}
  onPointerDown={e=>{skip.current=false;touch.current={x:e.clientX,y:e.clientY,i};e.currentTarget.setPointerCapture(e.pointerId)}} onPointerUp={swipe}
  onClick={e=>{if(!skip.current||!e.detail)void move(selected,i)}}>
  <span key={stage?.falls?.[i]||0} style={stage?.falls?.[i]?{'--drop':-stage.falls[i]*100+'%',animation:'qfall .15s ease-out'}:{}}>
- {v<6||v===10?<img draggable="false" alt="" src={'/quest/'+(v===10?'owl':v)+'.webp'}/>:['T ↔','T ↕','TA','TV'][v-6]}</span></button>)}
- {seconds>90&&<strong role="status">{seconds-90}</strong>}</div>
- <p aria-live="polite">{hint.length?'Thử đổi hai ô sáng nhé!':message}</p>
- </>}
- {screen==='guide'&&<><h1>Cách chơi</h1><p>Trong 90 giây, đổi hai ô cạnh nhau để ghép ít nhất 3 hình giống nhau theo hàng hoặc cột. Ghép 3 được 30 điểm.</p>
+ <QuestTile value={v}/>
+ </span></button>)}
+ {seconds>90&&<strong role="status">{seconds-90}</strong>}
+ {stage?.falls&&<b className="qs-burst">+{stage.delta}</b>}
+ <span className="qs-reader" aria-live="polite">{hint.length?'Thử đổi hai ô sáng nhé!':message}</span>
+ </div>}
+ </QuestScene>}
+ {screen==='guide'&&<section className="qs-guide"><h1>Cách chơi</h1><p>Trong 90 giây, đổi hai ô cạnh nhau để ghép ít nhất 3 hình giống nhau theo hàng hoặc cột. Ghép 3 được 30 điểm.</p>
  <p>Đổi sách đặc biệt hoặc Reka với ô bên cạnh để kích hoạt:</p>
  <p><b>4 · Toán</b> — Xóa hàng ↔ hoặc cột ↕.<br/><b>5 · TA</b> — Xóa loại hình vừa đổi.<br/><b>6 hoặc T/L · TV</b> — Xóa vùng 3 × 3.<br/><b>7+ · Reka</b> — Xóa cụm ngẫu nhiên, thưởng 30 điểm.</p>
- <p>Mỗi lượt có điểm tăng một cấp. Khám phá miền mới ở cấp 11, 21 và 31.</p><button className="q-gold" onClick={start}>Bắt đầu</button></>}
- {screen==='result'&&<><img className="q-win" alt="Reka" src="/quest/win.webp"/><h1>{game.score?'Tuyệt vời!':'Hết giờ!'}</h1><h2>{fmt(game.score)} điểm</h2><p>{rank<=20?'Hạng #'+rank:'Ngoài Top 20'} trên máy này · Kỷ lục {fmt(history.rows[0])}</p><button className="q-gold" onClick={start}>Chơi lại</button><a href="/admin?create=quest" style={{display:"block",color:"white",padding:12}}>Tạo chiến dịch Knowledge Quest</a><button onClick={()=>show('top')}><Trophy/> Top 20</button></>}
- {screen==='top'&&<><h1>Top 20 lượt chơi</h1><p>Chỉ trên thiết bị này</p><ol>{history.rows.map((n,i)=><li key={i}>{fmt(n)} điểm</li>)}</ol>{!history.rows.length&&<p>Chưa có lượt chơi. Lập kỷ lục đầu tiên nhé!</p>}</>}
- {!saved&&<p>Trình duyệt không cho lưu điểm lâu dài.</p>}
- {!['home','play'].includes(screen)&&<button onClick={()=>show('home')}><House/> Trang chủ</button>}
- </section></main>
+ <p>Mỗi lượt có điểm tăng một cấp. Khám phá miền mới ở cấp 11, 21 và 31.</p><button className="q-gold" onClick={start}>Bắt đầu</button><button onClick={()=>show('home')}>Trang chủ</button><a href="/admin?create=quest">Tạo chiến dịch Knowledge Quest</a></section>}
+  </main>
 }
