@@ -46,6 +46,6 @@ The SDK supports pill, icon and side-tab launchers via `data-launcher`; desktop 
 Campaign owners can export up to 50,000 play rows per XLSX, including phone stored as a text cell, result, voucher, GMT+7 time and widget source. Export uses owner authorization, paginates by play ID and never caches the workbook. The landing page has canonical, Open Graph and Twitter metadata; each campaign share image includes its own title. Indexing remains controlled by search engines.
 ### Knowledge Quest
 
-Apply `supabase/knowledge_quest_v18.sql` after v17, **before** deploying the app. Existing Match campaigns keep the Candy rules (null variant). Create a Quest campaign at `/admin?create=quest`. The server reads the variant from the session's campaign. Campaigns use one timed round per phone, shared rankings and rewards. The standalone `/demo/knowledge-quest` stores practice scores on the device only.
+Apply `supabase/knowledge_quest_v18.sql` after v17, **before** deploying the app. Existing Match campaigns keep the Candy rules (null variant). Create a Quest campaign at `/admin?create=quest`. The server reads the variant from the session's campaign. Campaigns use one timed round per phone, shared rankings and rewards. Apply `supabase/quest_demo_v19.sql` for the anonymous demo leaderboard. Each browser keeps one best score across all four themes; demo rounds are replayed server-side and never enter campaign rankings.
 
 Run `node --test scripts/test-quest.mjs scripts/test-match*.mjs`.

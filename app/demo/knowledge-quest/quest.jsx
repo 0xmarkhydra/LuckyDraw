@@ -1,33 +1,48 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
-import QuestScene,{QuestTile} from '../../quest-scene';
+import QuestScene,{QuestTile,QuestRules} from '../../quest-scene';
 import {createBoard,adjacent} from '../../../lib/match3';
 import {questNames as names,questHint,questMove} from '../../../lib/quest';
 import {createMatchAudio} from '../../../lib/match-audio';
 
 
 
-const worlds=['Miền khám phá','Miền tư duy','Miền sáng tạo','Miền chinh phục'];
-const key='ab:quest:1';
+async function request(payload){
+ const response=await fetch('/api/quest-demo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(6000)});
+ if(!response.ok)throw Error();
+ return response.json();
+}
 const fmt=n=>n.toLocaleString('vi-VN');
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 export default function Quest(){
  const [screen,show]=useState('home'),[game,setGame]=useState(null),[stage,setStage]=useState(null);
  const [selected,select]=useState(null),[hint,setHint]=useState([]),[seconds,tick]=useState(93);
- const [message,say]=useState(''),[sound,mute]=useState(true),[saved,save]=useState(true);
- const [history,record]=useState({level:1,rows:[]}),[rank,setRank]=useState(0);
- const queued=useRef(null),[burst,setBurst]=useState(null);
+ const [message,say]=useState(''),[sound,mute]=useState(true),[status,setStatus]=useState(''),[busy,setBusy]=useState(false);
+ const [ranking,record]=useState({rows:[]}),session=useRef(null);
+ const loading=useRef(false),queued=useRef(null),[burst,setBurst]=useState(null);
  const end=useRef(0),lock=useRef(false),touch=useRef(null),audio=useRef(),ctx=useRef(),skip=useRef(false);
- const level=history.level,world=Math.min(3,Math.floor((level-1)/10));
- useEffect(()=>{
-  try{const data=JSON.parse(localStorage.getItem(key));if(data&&Number.isSafeInteger(data.level)&&data.level>0&&Array.isArray(data.rows)&&data.rows.every(Number.isFinite))record(data)}catch{save(false)}
-  return ()=>{ctx.current?.close()};
- },[]);
+ useEffect(()=>()=>{ctx.current?.close()},[]);
+ async function leaderboard(offset=0){
+  if(loading.current)return;loading.current=true;
+  setStatus('Đang tải…');
+  try{
+   const data=await request(session.current?.pending?{...session.current,action:'finish',offset}:{action:'board',offset});
+   if(session.current)session.current.pending=false;
+   record(old=>({...data,rows:offset?[...old.rows,...data.rows]:data.rows}));
+   setStatus('');
+  }catch{setStatus('Chưa kết nối được bảng xếp hạng.')}finally{loading.current=false}
+ }
  function play(name,n){if(sound)audio.current?.play(name,n)}
- function start(){
+ async function start(){
+  if(busy||loading.current)return;setBusy(true);
   try{ctx.current??=new AudioContext();audio.current??=createMatchAudio(ctx.current);void ctx.current.resume()}catch{}
   queued.current=null;setBurst(null);play('select');select(null);setStage(null);say('Vuốt hoặc chạm hai ô cạnh nhau để đổi chỗ');
-  setGame({...createBoard(crypto.getRandomValues(new Uint32Array(1))[0]),score:0});
+  let seed;
+  try{
+   const data=await request({action:'start'});
+   session.current={...data,moves:[]};seed=parseInt(data.token.slice(0,8),16);setStatus('');
+  }catch{session.current=null;setStatus('Chơi ngoại tuyến · Không xếp hạng');seed=crypto.getRandomValues(new Uint32Array(1))[0]}
+  setBusy(false);setGame({...createBoard(seed),score:0});
   end.current=Date.now()+93000;tick(93);show('play');
  }
  useEffect(()=>{
@@ -43,10 +58,7 @@ export default function Quest(){
  useEffect(()=>{
   if(screen!=='play'||seconds||lock.current)return;
   play('finish');
-  const rows=[...history.rows,game.score].sort((a,b)=>b-a);
-  setRank(rows.lastIndexOf(game.score)+1);
-  const next={level:level+Number(game.score>0),rows:rows.slice(0,20)};
-  record(next);try{localStorage.setItem(key,JSON.stringify(next))}catch{save(false)}
+  if(session.current){session.current.pending=true;void leaderboard()}
   show('result');
  },[seconds,screen,game,stage]);
  const active=screen==='play'&&seconds<=90&&seconds>0;
@@ -82,6 +94,7 @@ export default function Quest(){
    say('Chưa ghép được. Thử một cặp khác nhé!');play('invalid');
    setStage(null);lock.current=false;return;
   }
+  session.current?.moves.push([a,b]);
   let score=game.score;
   for(const [i,s] of result.stages.entries()){
    score+=s.delta;
@@ -116,9 +129,11 @@ export default function Quest(){
   if(stage?.falls?.[i])return {'--fall':stage.falls[i]};
  }
  return <main className="quest">
- {screen!=='guide'&&<QuestScene screen={screen} local rank={rank} score={screen==='play'&&burst?burst.score:game?.score} burst={burst} seconds={seconds} sound={sound} toggle={()=>mute(!sound)}
- rows={history.rows.map((score,i)=>({score,rank:i+1}))} onTop={()=>show('top')} onClose={()=>show('home')} onHelp={()=>show('guide')} onStart={start}
- note={!saved?'Điểm chỉ lưu trong phiên này':screen==='play'?worlds[world]+' · Cấp '+level:undefined}>
+ {screen!=='guide'&&<QuestScene screen={screen} local rank={ranking.rank} best={ranking.best} total={ranking.total} rows={ranking.rows}
+ selected={selected} board={game?.board} disabled={busy||status==='Đang tải…'} status={status} more={()=>leaderboard(ranking.rows.length)}
+ score={screen==='play'&&burst?burst.score:game?.score} burst={burst} seconds={seconds} sound={sound} toggle={()=>mute(!sound)}
+ onTop={()=>{show('top');void leaderboard()}} onClose={()=>show('home')} onHelp={()=>show('guide')} onStart={start}
+ note={screen==='result'?status||'Kỷ lục cá nhân: '+fmt(ranking.best??game.score):busy?'Đang chuẩn bị…':''}>
  {screen==='play'&&<div className="q-grid" onPointerCancel={()=>touch.current=null}>
  {(stage||game).board.map((v,i)=><button key={i} disabled={!active} aria-label={names[v]+' '+(i+1)} aria-pressed={selected===i}
  className={'q'+v+(stage?.returning?' qs-return':'')+(hint.includes(i)?' lit':'')+(stage?.removed?.has(i)&&!stage.falls?' pop':'')}
@@ -132,9 +147,8 @@ export default function Quest(){
  <span className="qs-reader" aria-live="polite">{hint.length?'Thử đổi hai ô sáng nhé!':message}</span>
  </div>}
  </QuestScene>}
- {screen==='guide'&&<section className="qs-guide"><h1>Cách chơi</h1><p>Trong 90 giây, đổi hai ô cạnh nhau để ghép ít nhất 3 hình giống nhau theo hàng hoặc cột. Ghép 3 được 30 điểm.</p>
- <p>Đổi sách đặc biệt hoặc Reka với ô bên cạnh để kích hoạt:</p>
- <p><b>4 · Toán</b> — Xóa hàng ↔ hoặc cột ↕.<br/><b>5 · TA</b> — Xóa loại hình vừa đổi.<br/><b>6 hoặc T/L · TV</b> — Xóa vùng 3 × 3.<br/><b>7+ · Reka</b> — Xóa cụm ngẫu nhiên, thưởng 30 điểm.</p>
- <p>Mỗi lượt có điểm tăng một cấp. Khám phá miền mới ở cấp 11, 21 và 31.</p><button className="q-gold" onClick={start}>Bắt đầu</button><button onClick={()=>show('home')}>Trang chủ</button><a href="/admin?create=quest">Tạo chiến dịch Knowledge Quest</a></section>}
+ {screen==='guide'&&<section className="qs-guide"><h1>Thể lệ</h1><p>Chọn một miền đất, sau đó vuốt hoặc chạm hai ô liền kề để đổi chỗ. Mỗi lượt kéo dài 90 giây.</p>
+ <QuestRules/>
+ <p>Bảng chung ẩn danh, giữ điểm cao nhất theo trình duyệt. Nếu bằng điểm, người đạt trước xếp trên.</p><button onClick={()=>show('home')}>Trang chủ</button><a href="/admin?create=quest">Tạo chiến dịch Knowledge Quest</a></section>}
   </main>
 }

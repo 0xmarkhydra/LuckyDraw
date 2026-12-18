@@ -28,3 +28,9 @@ for(let i=0;i<250;i++){
  assert.equal(matches(state.board).size,0);
  assert.equal(state.score,state.stages.reduce((n,s)=>n+s.delta,0));
 }
+
+import {replayQuest} from '../lib/quest.js';
+const initial=createBoard(19),pair=questHint(initial.board);
+assert.equal(replayQuest(19,[pair]),questMove(initial.board,initial.rng,...pair).score);
+assert.equal(replayQuest(19,[[0,63]]),null);
+assert.equal(replayQuest(19,Array(601).fill(pair)),null);

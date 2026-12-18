@@ -17,12 +17,12 @@ export async function GET(req){
  try{
  const u=new URL(req.url),slug=u.searchParams.get('campaign');if(!validSlug(slug))return fail('Không tìm thấy game.',404);
  const c=db(),{data:cfg,error}=await config(c,slug);if(error)throw Error();if(!cfg)return fail('Không tìm thấy game.',404);
- const admin=u.searchParams.get('admin')==='1';let page=0;
+ const admin=u.searchParams.get('admin')==='1',quest=cfg.match_variant==='quest';let page=quest?Math.max(0,Math.min(20000,parseInt(u.searchParams.get('page'),10)||0)):0;
  if(admin){const user=await account(req);if(!user)return fail('Vui lòng đăng nhập.',401);const owned=await c.from('settings').select('id').eq('id',cfg.id).eq('owner_id',user.id).maybeSingle();if(owned.error)throw Error();if(!owned.data)return fail('Không tìm thấy chiến dịch.',404);page=Math.max(0,Math.min(100000,Math.floor(Number(u.searchParams.get('page'))||0)));}
- const cutoff=new Date().toISOString();const {data:rows,error:rankError}=await c.rpc('match_report',{p_campaign:cfg.id,p_cutoff:cutoff,p_limit:admin?50:20,p_offset:page*50});if(rankError)throw Error();
+ const cutoff=new Date().toISOString();const {data:rows,error:rankError}=await c.rpc('match_report',{p_campaign:cfg.id,p_cutoff:cutoff,p_limit:admin||quest?50:20,p_offset:page*50});if(rankError)throw Error();
  const {count,error:countError}=await c.from('match_sessions').select('id',{count:'exact',head:true}).eq('campaign_id',cfg.id).lte('expires_at',cutoff);if(countError)throw Error();
  const {id,match_rewards,max_total_plays,...settings}=cfg;settings.published=cfg.active;settings.availability=matchAvailability(cfg);settings.active=settings.availability==='open';settings.rewardTiers=match_rewards.map(({from,to,name})=>({from,to,name}));
- return json({settings,total:count,rows:rows.map(r=>({rank:r.rank,phone:admin?r.phone:mask(r.phone),score:r.score,scoreAt:r.score_at,reward:r.reward,...(admin?{code:r.code,deliveredAt:r.delivered_at,origin:r.origin}: {})}))});
+ return json({settings,total:count,rows:rows.map(r=>quest&&!admin?{rank:r.rank,score:r.score}:({rank:r.rank,phone:admin?r.phone:mask(r.phone),score:r.score,scoreAt:r.score_at,reward:r.reward,...(admin?{code:r.code,deliveredAt:r.delivered_at,origin:r.origin}: {})}))});
  }catch{return fail('Không tải được bảng xếp hạng.',503)}
 }
 export async function POST(req){
