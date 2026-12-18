@@ -152,11 +152,16 @@
 .qs .qs-cards button{box-shadow:inset 0 0 0 2px #fff}
 .qs-guide button,.qs-wrap>button{border-radius:30px}
 .qs-guide a{color:#13498d;text-decoration:underline;text-underline-offset:3px}
-.campaign.match-quest .play-entry-dialog{--primary:#154a99;--primary-soft:#e5efff;--primary-hover:#113979;--text:#102954}
-.campaign.match-quest .play-entry-dialog .spin-button:not(:disabled){background:var(--ocean);color:white;box-shadow:0 3px 0 #092d65}
+.campaign.match-quest .play-entry-dialog{--primary:#ab1026;--primary-soft:#ffebe5;--primary-hover:#86091e;--focus:#bf1832;--text:#41141c}
+.match-quest .play-entry-dialog .close-button{background:var(--primary-soft);color:var(--primary)}
+.match-quest .play-entry-dialog .close-button:hover:enabled{background:#ffd6ca;color:var(--primary-hover)}
+.match-quest .play-entry-dialog :is(.input-wrap>svg,.secure-note svg,h2){color:var(--primary)}
+.match-quest .play-entry-dialog input::placeholder{color:#836368}
+.campaign.match-quest .play-entry-dialog .spin-button:not(:disabled){background:linear-gradient(#d51b2f,var(--primary));color:white;box-shadow:0 3px 0 #760617}
 @media(hover:hover) and (pointer:fine){
  .qs :is(.qs-start,.qs-replay):hover:enabled,.qs-guide button:hover,.qs-wrap>button:hover{background:linear-gradient(#fff8c7,#ffe270 50%,#ffca40);border-color:white}
- .qs :is(.qs-help,.qs-ranks,.qs-rules,.qs-more,.qs-view):hover,.campaign.match-quest .play-entry-dialog .spin-button:hover:enabled{background:linear-gradient(#1b54a9,#0c306e);border-color:white}
+ .qs :is(.qs-help,.qs-ranks,.qs-rules,.qs-more,.qs-view):hover{background:linear-gradient(#1b54a9,#0c306e);border-color:white}
+ .campaign.match-quest .play-entry-dialog .spin-button:hover:enabled{background:linear-gradient(#bd1226,var(--primary-hover))}
  .qs :is(.qs-back,.qs-close,.qs-audio,.qs-tools button):hover{background:#fff2ba;color:var(--navy)}
  .qs .qs-cards button:hover:enabled{background:#fff5d1;box-shadow:inset 0 0 0 3px #ffca43}
  .qs :is(.match-cell,.q-grid button):where(:not(.lit,.hint,[aria-pressed=true])):hover:enabled{outline:2px solid white;outline-offset:-2px;z-index:2}
