@@ -101,7 +101,7 @@ export default function Quest(){
   for(const [i,s] of result.stages.entries()){
    score+=s.delta;
    play(i?'combo':'pop',i+1);say((i?'Combo ×'+(i+1)+'   ':'')+'+'+fmt(s.delta)+' điểm');
-   setBurst({score,combo:i+1,points:s.delta,cell:[...s.removed][Math.floor(s.removed.size/2)]});
+   setBurst({score,power:[...s.removed].map(i=>s.before[i]).find(v=>v>=6),combo:i+1,points:s.delta,cell:[...s.removed][Math.floor(s.removed.size/2)]});
    if(!fast){
     setStage({board:s.before,removed:s.removed});
     await delay(95);

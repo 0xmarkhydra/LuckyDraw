@@ -39,7 +39,7 @@ export default function MatchGame({slug,initial,preview:previewProp=false,embedd
  function cue(name,level=1){if(!soundEnabled.current||document.hidden)return;try{audioBank.current?.play(name,level)}catch{}}
  function toggleSound(){const enabled=!soundEnabled.current;soundEnabled.current=enabled;setSound(enabled);try{localStorage.setItem('luckydraw:match-sound',enabled?'on':'off')}catch{}if(enabled){unlockSound();cue('select')}else audioBank.current?.mute(true)}
  useEffect(()=>{if(playing&&time<=10&&time>0&&lastTick.current!==time){lastTick.current=time;cue(time<=3?'urgent':'tick')}},[playing,time]);
- function celebrate(level,points,cell){clearTimeout(celebrationTimer.current);setCelebration({level,points,cell,key:performance.now()});celebrationTimer.current=setTimeout(()=>setCelebration(null),level>1?850:480)}
+ function celebrate(level,points,cell,power){clearTimeout(celebrationTimer.current);setCelebration({level,points,cell,power,key:performance.now()});celebrationTimer.current=setTimeout(()=>setCelebration(null),level>1?850:480)}
  function resetVisual(){bufferSeq.current=null;bufferTap.current=null;setVisual(null);setPhase('idle');setPopping([]);setFalls([]);setSwapPair(null)}
  function armHint(board){clearTimeout(hintTimer.current);setHint([]);if(!board||(quest&&!realms[mission.world].delay))return;hintTimer.current=setTimeout(()=>{if(!locked.current&&alive.current){const pair=quest?questHint(board,mission.world):possible(board);if(pair)setHint(pair)}},quest?realms[mission.world].delay:4500)}
  useEffect(()=>{if(playing&&!busy)armHint(state.board);else {clearTimeout(hintTimer.current);setHint([])}return()=>clearTimeout(hintTimer.current)},[playing,busy,state?.seq,mission.world]);
@@ -92,7 +92,10 @@ export default function MatchGame({slug,initial,preview:previewProp=false,embedd
    if(!alive.current)return;
    if((deadline.current?.at??0)<=performance.now())break;
    const stage=stages[n];
-   if(quest)celebrate(n+1,stage.delta,[...stage.removed][Math.floor([...stage.removed].length/2)]);
+   if(quest){
+    const cells=[...stage.removed],before=n?stages[n-1].board:prepared.board;
+    celebrate(n+1,stage.delta,cells[Math.floor(cells.length/2)],cells.map(i=>before[i]).find(v=>v>=6));
+   }
    if(n>0||quest){setPopping([...stage.removed]);setPhase('pop');setEffectId(v=>v+1);cue(n?'combo':'pop',n+1);haptic(8)}
    await delay(quest?95:n===0?Math.max(0,75-(performance.now()-popStarted)):60);if(!alive.current)return;
    sum+=stage.delta;setPopping([]);setVisual(stage.board);setFalls(stage.falls);setPhase('fall');setCombo(n+1);setLastDelta(sum);setScoreTarget(state.score+sum);setEffectId(v=>v+1);if(n>0&&!quest)celebrate(n+1,stage.delta);cue('fall');if(n===stages.length-1&&stage.board.every((v,i)=>v===d.board[i]))bufferSeq.current=d.seq;
