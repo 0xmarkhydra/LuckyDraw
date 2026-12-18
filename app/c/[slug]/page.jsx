@@ -3,7 +3,7 @@ import {notFound} from 'next/navigation';
 import MatchGame from '../../match-game';
 import Home from '../../game-client';
 import {db} from '../../../lib/db';
-import {siteOrigin,campaignSeo} from '../../../lib/campaign-seo';
+import {siteOrigin,campaignSeo,questMetadata} from '../../../lib/campaign-seo';
 export const dynamic='force-dynamic';
 const getCampaign=cache(async slug=>{
  if(!/^[a-z0-9][a-z0-9-]{0,78}[a-z0-9]$/.test(slug))return null;
@@ -15,7 +15,8 @@ const getCampaign=cache(async slug=>{
 export async function generateMetadata({params}){
  const {slug}=await params,cfg=await getCampaign(slug);
  if(!cfg)return {title:'Không tìm thấy chiến dịch | LuckyDraw',robots:{index:false,follow:false}};
- const s=campaignSeo(cfg,siteOrigin());
+ const origin=siteOrigin(),s=campaignSeo(cfg,origin);
+ if(cfg.match_variant==='quest')return questMetadata(s,origin);
  return {title:s.title,description:s.description,alternates:{canonical:s.url},robots:{index:s.index,follow:s.index},openGraph:{type:'website',locale:'vi_VN',siteName:'LuckyDraw',title:s.title,description:s.description,url:s.url,images:[{url:s.image,width:1200,height:630,alt:s.title}]},twitter:{card:'summary_large_image',title:s.title,description:s.description,images:[s.image]}};
 }
 export default async function CampaignPage({params}){
