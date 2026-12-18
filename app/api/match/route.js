@@ -43,7 +43,14 @@ export async function POST(req){
  }
  const {data:cfg,error}=await config(c,b.slug);if(error)throw Error();if(!cfg)return fail('Không tìm thấy game.',404);
  if(b.action==='start'){
-  const phone=normalizePhone(b.phone);if(!phone||b.consent!==true)return fail('Nhập số điện thoại hợp lệ và đồng ý thể lệ.');
+  let phone=normalizePhone(b.phone);
+  if(b.previousId!==undefined){
+   if(typeof b.previousId!=='string'||!devicePattern.test(b.previousId)||b.previousId===b.id)return fail('Phiên chơi lại không hợp lệ.');
+   const {data:previous,error}=await c.from('match_sessions').select('phone').eq('campaign_id',cfg.id).eq('id',b.previousId).lte('expires_at',new Date().toISOString()).maybeSingle();
+   if(error)throw Error();
+   if(!previous)return fail('Không tìm thấy lượt đã hoàn thành.',404);
+   phone=previous.phone;
+  }else if(!phone||b.consent!==true)return fail('Nhập số điện thoại hợp lệ và đồng ý thể lệ.');
   const widget=b.widgetToken?verifyWidgetToken(b.widgetToken,b.slug):null;if(b.widgetToken&&!widget)return fail('Phiên widget hết hạn.',403);
   const hashes=drawQuotaHashes(req,cfg.id,phone,b.deviceId);if(!hashes)return fail('Không xác minh được kết nối.',503);
   const quota=await c.rpc('consume_draw_quota',hashes);if(quota.error)throw Error();if(!quota.data)return fail('Quá nhiều yêu cầu. Vui lòng thử lại sau.',429);
