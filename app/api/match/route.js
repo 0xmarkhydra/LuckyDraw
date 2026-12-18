@@ -39,7 +39,7 @@ export async function POST(req){
   const result=(s.settings.match_variant==='quest'?questMove:move)(s.board,randomBytes(4).readUInt32LE(),b.a,b.b);if(!result)return json({...session(s),invalid:true});
   const {data,error:moveError}=await c.rpc('match_move',{p_id:s.id,p_campaign:s.campaign_id,p_seq:s.seq,p_board:result.board,p_rng:result.rng,p_delta:result.score});
   if(moveError)return fail(messages[moveError.message]||'Không lưu được lượt ghép.',409);
-  return json({...session(data),combo:result.combo,delta:result.score,stages:result.stages.slice(0,3).map(({removed,board,falls,delta,hammer})=>({removed:[...removed],hammer,board,falls,delta})),cooldownMs:Math.max(0,200-(Date.now()-Date.parse(data.score_at)))});
+  return json({...session(data),combo:result.combo,delta:result.score,stages:result.stages.slice(0,3).map(({removed,board,falls,delta,hammer,blast})=>({removed:[...removed],hammer,blast,board,falls,delta})),cooldownMs:Math.max(0,200-(Date.now()-Date.parse(data.score_at)))});
  }
  const {data:cfg,error}=await config(c,b.slug);if(error)throw Error();if(!cfg)return fail('Không tìm thấy game.',404);
  if(b.action==='start'){

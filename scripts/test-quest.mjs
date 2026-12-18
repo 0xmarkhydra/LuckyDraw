@@ -29,11 +29,24 @@ for(const [a,b] of [[24,25],[25,24]]){
  assert.deepEqual(step.removed,new Set([8,9,16,24,32,40]));
  assert.deepEqual(step.board.filter(v=>v>=6),[10]);
 }
-for(const [power,count] of [[6,8],[7,8],[9,9],[10,5]]){
+for(const [power,count] of [[6,8],[7,8],[9,9],[10,64]]){
  const {board}=createBoard(123);
  board[26]=power;
  const first=questMove(board,27,26,27).stages[0];
  assert.equal(first.removed.size,count);
+}
+for(const [a,b] of [[26,27],[27,26]]){
+ const {board}=createBoard(123);
+ board[26]=11;
+ const hit=questMove(board,27,a,b).stages[0];
+ assert.equal(hit.blast,'hammer');
+ assert.deepEqual([...hit.removed].sort(),board.flatMap((v,i)=>v===board[27]||v===11?[i]:[]).sort());
+ board[26]=10;
+ const clear=questMove(board,27,a,b).stages[0];
+ assert.equal(clear.blast,'reka');
+ assert.equal(clear.removed.size,64);
+ assert.equal(clear.delta,670);
+ assert.ok(clear.board.every(v=>v>=0&&v<6));
 }
 const double=Array.from({length:64},(_,i)=>(i%8+2*(i>>3))%5);
 double.splice(0,3,5,4,5);double.splice(8,3,4,5,4);
@@ -43,6 +56,7 @@ for(const length of [6,7,8]){
  if(length===8)board[11]=4;
  const result=questMove(board,42,1,9);
  assert.equal(result.stages[0].removed.size,length);
+ assert.equal(missionGain(1,result.stages[0].before,1,0),0);
  assert.deepEqual(result.stages[0].board.filter(v=>v>=6),[11]);
  assert.equal(result.board.filter(v=>v===11).length,1);
  const hammer=result.board.indexOf(11);

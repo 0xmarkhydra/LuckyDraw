@@ -28,7 +28,7 @@ const effects=['rocket','rocket','rainbow','bomb','snow','hammer'];
 const titles=['Tên lửa','Tên lửa','Cầu vồng','Bom kiến thức','Cú tuyết Reka','Búa Archi'];
 const poses=['read','mini','happy','arms'];
 const sprites=['book-blue','book-red','book-gold','snow','hammer'];
-const tips=['Đổi sách xanh ↔ hoặc ↕ để xóa hàng hoặc cột.','Đổi sách xanh ↕ để xóa cả cột.','Đổi sách đỏ với một hình để xóa tất cả hình cùng loại.','Đổi sách vàng với ô bên cạnh để xóa vùng 3 × 3.','Ghép 5 hình chữ T theo bất kỳ hướng nào hoặc ghép cụm 6–7 hình cùng loại để tạo cú. Đổi với ô bên cạnh để xóa cụm ngẫu nhiên và nhận 30 điểm thưởng.','Một lần đổi tạo hai nhóm 3 + 3, 3 + 4 hoặc 4 + 4 sẽ nhận búa. Đổi búa với ô liền kề để phá ô đó.'];
+const tips=['Đổi sách xanh ↔ hoặc ↕ để xóa hàng hoặc cột.','Đổi sách xanh ↕ để xóa cả cột.','Đổi sách đỏ với một hình để xóa tất cả hình cùng loại.','Đổi sách vàng với ô bên cạnh để xóa vùng 3 × 3.','Ghép 5 hình chữ T theo bất kỳ hướng nào hoặc ghép cụm 6–7 hình cùng loại để tạo cú. Đổi cú với ô bên cạnh để nổ toàn bàn và nhận thêm 30 điểm.','Một lần đổi tạo hai nhóm 3 + 3, 3 + 4 hoặc 4 + 4 sẽ nhận búa. Đổi búa với ô liền kề để phá mọi ô cùng loại.'];
 export function QuestRules({limit=5,daily=true,demo=false}){
  return <div className="qs-terms">
  {demo&&<p><strong>Bản chơi thử:</strong> Không cần SĐT, không trừ lượt thật. Thể lệ dưới đây áp dụng cho chiến dịch chính thức.</p>}
@@ -63,7 +63,7 @@ export default function QuestScene({mission,selected,board,best,total,more,statu
  useEffect(()=>{setTip(null)},[screen]);
  useEffect(()=>{
   if(tip==null)return;
-  const timer=setTimeout(()=>setTip(null),2400);
+  const timer=setTimeout(()=>setTip(null),4500);
   return ()=>clearTimeout(timer);
  },[tip]);
  const [reaction,react]=useState(false);
@@ -101,8 +101,12 @@ export default function QuestScene({mission,selected,board,best,total,more,statu
  <strong className={time<=10?"qs-clock qs-urgent":"qs-clock"} style={{color:time<=10?'#ffcd7d':'white'}} aria-label={'Thời gian '+clock}>{clock}</strong>
  <div className="qs-time"><i style={{width:100*time/duration+'%'}}/><span>★　★　★</span></div>
  {children}
- {burst&&<b className="qs-burst" aria-hidden="true" key={burst.score??burst.key} style={{left:Math.min(79,Math.max(21,8+12*(cell%8)))+'%',top:(32+7*Math.floor(cell/8))+'%'}}>
- {burst.power!=null&&<img src={'/quest/'+effects[burst.power-6]+'.webp'} alt=""/>}
+ {burst?.blast&&<div key={'fx'+(burst.score??burst.key)} className={'qs-blast '+burst.blast} aria-hidden="true">
+  <img src={burst.blast==='reka'?'/quest/snow.webp':'/quest/hammer.webp'} alt=""/>
+  <strong>{burst.blast==='reka'?'Reka · Nổ toàn bàn':'Búa Archi · Phá cùng loại'}</strong>
+ </div>}
+ {burst&&<b className="qs-burst" aria-hidden="true" key={burst.score??burst.key} style={burst.blast?{left:"50%",top:"72%"}:{left:Math.min(79,Math.max(21,8+12*(cell%8)))+'%',top:(32+7*Math.floor(cell/8))+'%'}}>
+ {!burst.blast&&burst.power!=null&&<img src={'/quest/'+effects[burst.power-6]+'.webp'} alt=""/>}
  {combo>1&&<small>Combo ×{combo}</small>}+{fmt(burst.points)}
  </b>}
  <div className="qs-tools">{items.map(v=><button key={v} aria-label={'Cách dùng '+titles[v-6]} aria-pressed={tip===v} onClick={()=>setTip(tip===v?null:v)}><img draggable="false" src={'/quest/'+effects[v-6]+'.webp'} alt=""/></button>)}</div>

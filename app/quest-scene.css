@@ -201,3 +201,28 @@
 .qs-tools img{width:108%;height:108%;pointer-events:none}
 .qs-burst img{position:absolute;width:11cqw;height:11cqw;right:95%;top:-2cqw;object-fit:contain;rotate:-12deg}
 .qs .q-grid img.qs-item:is(.item6,.item7,.item8,.item9,.item10),.match-quest .qs .match-piece img.qs-item:is(.item6,.item7,.item8,.item9,.item10){width:110%;height:110%;inset:-5%}
+
+/* Special moves: keep the clock and the next input clear. */
+.qs-blast{pointer-events:none;z-index:4;inset:26.7% 1.7% 15.3%;display:grid;place-items:center;overflow:hidden;border-radius:5cqw;--flare:#8cfcff}
+.qs-blast.hammer{--flare:#ffd250}
+.qs-blast>*{position:absolute}
+.qs-blast img{width:33%;top:24%;filter:drop-shadow(0 0 3cqw var(--flare))}
+.qs-blast strong{top:55%;color:white;background:#092960f5;padding:1.5cqw 4cqw;border:2px solid var(--flare);box-shadow:0 0 4cqw var(--flare);border-radius:12cqw;font-size:5cqw}
+@media(prefers-reduced-motion:reduce){.qs-blast{display:none}}
+@media(prefers-reduced-motion:no-preference){
+ .qs-blast{animation:qs-impact .56s both;background:radial-gradient(ellipse,#12277499 20%,transparent 78%)}
+ .qs-blast:before,.qs-blast:after{content:'';position:absolute;width:48%;aspect-ratio:1;border-radius:50%;border:1.6cqw solid white;box-shadow:0 0 5cqw 2cqw var(--flare),inset 0 0 6cqw var(--flare);animation:qs-wave .36s ease-out both}
+ .qs-blast:after{animation-delay:.17s;z-index:-1}
+ .qs-blast.hammer img{animation:qs-strike .42s both;transform-origin:20% 85%}
+ .qs-blast.reka img{animation:qs-flight .55s both}
+ .qs-play:has(.qs-blast) :is(.q-grid,.match-board){animation:qs-rumble .26s .09s}
+ .qs-play:has(.qs-blast) :is(.pop span,.tile-pop){animation:qs-detonate .25s .1s both}
+ .qs-play:has(.qs-blast) :is(.pop,.popping):nth-child(3n) :is(.match-piece,.pop>span){animation-delay:.18s}
+ .qs-play:has(.qs-blast) :is(.pop,.popping):nth-child(3n+1) :is(.match-piece,.pop>span){animation-delay:.24s}
+}
+@keyframes qs-impact{0%,100%{opacity:0}12%,82%{opacity:1}}
+@keyframes qs-wave{from{scale:.1;opacity:1}to{scale:3.3;opacity:0}}
+@keyframes qs-strike{0%{transform:translateY(-30%) rotate(-65deg)}32%{transform:rotate(25deg)}60%{transform:rotate(-12deg)}100%{transform:rotate(5deg)}}
+@keyframes qs-flight{0%{scale:.2}34%{scale:1.22}60%{scale:.94}100%{scale:1.16}}
+@keyframes qs-rumble{20%,60%{translate:1cqw -.7cqw}40%,80%{translate:-1cqw .6cqw}}
+@keyframes qs-detonate{40%{scale:1.15;filter:brightness(1.8);box-shadow:0 0 3cqw #ffe376}100%{scale:.14;opacity:0;rotate:25deg}}
