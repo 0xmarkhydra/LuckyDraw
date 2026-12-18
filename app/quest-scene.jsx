@@ -104,7 +104,7 @@ export default function QuestScene({mission,selected,board,best,total,more,statu
  {rows.map(r=><div key={r.rank} className={rank===r.rank?'qs-me':''}><b>{r.rank}</b><img src="/quest/wave.webp" alt=""/><span>{r.rank===rank?'Bạn':'Người chơi '+String(r.rank).padStart(2,'0')}</span><b>{fmt(r.score)}</b></div>)}
  {rows.length<total&&<button className="qs-more" onClick={more}>Xem thêm</button>}
  </div>
- <strong className="qs-best">{fmt(local?best:score)}</strong><strong className="qs-high">{rank?'#'+rank:'—'}</strong>
+ <strong className="qs-best">{fmt(best??score)}</strong><strong className="qs-high">{rank?'#'+rank:'—'}</strong>
  </>}
   {screen==='play'&&<small className="qs-realm">{status||'Miền '+realm.name}</small>}
  {screen==='play'&&<div className="qs-task" aria-live="polite">{done?'✓ Hoàn thành':realm.task} · {fmt(Math.min(progress,realm.goal))}/{fmt(realm.goal)}</div>}

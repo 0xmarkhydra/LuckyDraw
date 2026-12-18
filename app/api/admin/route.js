@@ -14,11 +14,11 @@ if(['match_rewards','match_finalize','match_restore_draft','match_deliver'].incl
 else if(b.action==='match_patch'){
  if(owned.data.game_type!=='match3')return json({error:'Loại trò chơi không hợp lệ.'},{status:400});
  for(let attempt=0;attempt<3;attempt++){
-  const fresh=await c.from('settings').select('revision,title,description,active,starts_at,ends_at,match_seconds').eq('id',campaign).eq('owner_id',user.id).single();if(fresh.error)throw Error();
+  const fresh=await c.from('settings').select('revision,title,description,active,starts_at,ends_at,match_seconds,max_plays_per_phone').eq('id',campaign).eq('owner_id',user.id).single();if(fresh.error)throw Error();
   const patch=matchPatch(fresh.data,b.scope,b.base,b.changes);
   if(patch.error)return json({code:patch.error,error:errors[patch.error]},{status:patch.error==='STALE_CONFIG'?409:400});
   if(!patch.changed)return json({ok:true,revision:fresh.data.revision});
-  const v=patch.values;result=await c.rpc('match_save',{p_campaign:campaign,p_revision:fresh.data.revision,p_title:v.title,p_description:v.description,p_seconds:v.match_seconds,p_active:v.active,p_starts:v.starts_at||null,p_ends:v.ends_at||null});
+  const v=patch.values;result=b.scope==='rules'?await c.rpc('match_save_rules',{p_campaign:campaign,p_revision:fresh.data.revision,p_seconds:v.match_seconds,p_limit:v.max_plays_per_phone??1}):await c.rpc('match_save',{p_campaign:campaign,p_revision:fresh.data.revision,p_title:v.title,p_description:v.description,p_seconds:v.match_seconds,p_active:v.active,p_starts:v.starts_at||null,p_ends:v.ends_at||null});
   if(!result.error||result.error.message!=='STALE_CONFIG')break;
  }
 }
