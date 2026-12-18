@@ -14,6 +14,14 @@ for(const [length,power,points] of [[3,null,30],[4,6,60],[5,8,100],[6,10,120],[7
  assert.equal(first.delta,points);assert.equal(first.hammer,false);
  if(power)assert.equal(first.board[2],power);
 }
+for(const stem of [-1,1,-8,8]){
+ const bar=Math.abs(stem)===1?8:1;
+ const board=Array.from({length:64},(_,i)=>(i%8+2*(i>>3))%5);
+ for(const offset of [-bar,bar,stem,2*stem,-stem])board[27+offset]=5;
+ const first=questMove(board,42,27-stem,27).stages[0];
+ assert.equal(first.removed.size,5);
+ assert.deepEqual(first.board.filter(v=>v>=6),[10]);
+}
 // Seed 44: five in the left column plus a sixth touching the top.
 const edge=createBoard(44);
 for(const [a,b] of [[24,25],[25,24]]){
