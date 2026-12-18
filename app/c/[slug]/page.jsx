@@ -3,7 +3,7 @@ import {notFound} from 'next/navigation';
 import MatchGame from '../../match-game';
 import Home from '../../game-client';
 import {db} from '../../../lib/db';
-import {siteOrigin,campaignSeo,questMetadata} from '../../../lib/campaign-seo';
+import {siteOrigin,campaignSeo,questMetadata,questJsonLd} from '../../../lib/campaign-seo';
 export const dynamic='force-dynamic';
 const getCampaign=cache(async slug=>{
  if(!/^[a-z0-9][a-z0-9-]{0,78}[a-z0-9]$/.test(slug))return null;
@@ -21,7 +21,10 @@ export async function generateMetadata({params}){
 }
 export default async function CampaignPage({params}){
  const {slug}=await params,cfg=await getCampaign(slug);if(!cfg)notFound();
- if(cfg.game_type==='match3'){const {id,max_total_plays,...settings}=cfg;return <MatchGame key={slug} slug={slug} initial={settings}/>;}const {data:prizes,error}=await db().from('prizes').select('id,name').eq('campaign_id',cfg.id).order('id');if(error)throw Error('Không tải được phần thưởng');
+ if(cfg.game_type==='match3'){const {id,max_total_plays,...settings}=cfg;return <>
+  {cfg.match_variant==='quest'&&<script type="application/ld+json" dangerouslySetInnerHTML={{__html:questJsonLd(campaignSeo(cfg,siteOrigin()))}}/>}
+  <MatchGame key={slug} slug={slug} initial={settings}/>
+ </>;}const {data:prizes,error}=await db().from('prizes').select('id,name').eq('campaign_id',cfg.id).order('id');if(error)throw Error('Không tải được phần thưởng');
  const {id,max_total_plays,...settings}=cfg;
  return <Home key={slug} campaignSlug={slug} initial={{settings,prizes}}/>;
 }

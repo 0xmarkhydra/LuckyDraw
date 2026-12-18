@@ -47,3 +47,10 @@ for(const world of [1,2]){
 }
 assert.equal(missionGain(2,initial.board,2,100),0);
 assert.equal(missionGain(2,initial.board,3,100),1);
+
+import {questJsonLd} from '../lib/campaign-seo.js';
+const link=campaignSeo({title:'ssss',slug:'ssss',description:'</script>',match_seconds:60,game_type:'match3',match_variant:'quest'},'https://example.com');
+assert.match(link.title,/^Knowledge Quest/);
+assert.match(link.description,/60 giây/);
+assert.ok(!questJsonLd(link).includes('<'));
+assert.equal(JSON.parse(questJsonLd(link)).url,'https://example.com/c/ssss');
