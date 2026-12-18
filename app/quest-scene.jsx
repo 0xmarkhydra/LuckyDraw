@@ -26,7 +26,7 @@ export function useMission(key){
 const items=[6,8,9,11,10];
 const effects=['rocket','rocket','rainbow','bomb','snow','hammer'];
 const titles=['Tên lửa','Tên lửa','Cầu vồng','Bom kiến thức','Cú tuyết Reka','Búa Archi'];
-const poses=['read','mini','happy','arms'];
+
 const sprites=['book-blue','book-red','book-gold','snow','hammer'];
 const tips=['Đổi sách xanh ↔ hoặc ↕ để xóa hàng hoặc cột.','Đổi sách xanh ↕ để xóa cả cột.','Đổi sách đỏ với một hình để xóa tất cả hình cùng loại.','Đổi sách vàng với ô bên cạnh để xóa vùng 3 × 3.','Ghép 5 hình chữ T theo bất kỳ hướng nào hoặc ghép cụm 6–7 hình cùng loại để tạo cú. Đổi cú với ô bên cạnh để nổ toàn bàn và nhận thêm 30 điểm.','Một lần đổi tạo hai nhóm 3 + 3, 3 + 4 hoặc 4 + 4 sẽ nhận búa. Đổi búa với ô liền kề để phá mọi ô cùng loại.'];
 export function QuestRules({limit=5,daily=true,demo=false}){
@@ -77,28 +77,28 @@ export default function QuestScene({mission,selected,board,best,total,more,statu
  const combo=burst?.combo??burst?.level;
  const time=Math.min(duration,seconds);
  const clock=[Math.floor(time/60),time%60].map(n=>String(n).padStart(2,'0')).join(':');
- return <section key={pick?'pick':screen} className={'qs qs-'+(pick?'pick':screen)+' realm'+world} aria-label={screen==='top'?'Bảng xếp hạng Knowledge Quest':screen==='result'?'Kết quả Knowledge Quest':'Archimedes Books · Knowledge Quest'}>
+ return <section key={pick?'pick':screen} className={'qs qs-'+(pick?'pick':screen)+' realm'+world} aria-label={screen==='top'?'Bảng xếp hạng Ghép Lộc Đón Xuân':screen==='result'?'Kết quả Ghép Lộc Đón Xuân':'Archimedes Books · Ghép Lộc Đón Xuân'}>
  {pick&&<>
  <button className="qs-back" aria-label="Quay lại" onClick={()=>choose(false)}><ChevronLeft/></button>
- <h1>Chọn miền đất</h1>
+ <h1>Chọn miền</h1>
  <div className="qs-cards">{realms.map(({name},i)=><button key={name} disabled={disabled} onClick={()=>{mission.choose(i);onStart()}}>
- <img src={'/quest/card'+i+'.webp'} alt=""/><span>Miền {name}</span><b>(Cấp độ {i+1})</b></button>)}</div>
+ <img src={'/quest/tet/card'+i+'.webp'} alt=""/><span>Miền {name}</span><b>(Cấp độ {i+1})</b></button>)}</div>
  <p>{duration} giây · Cùng cách tính điểm, chung bảng hạng</p>
  <button className="qs-rules" onClick={onHelp}>Thể lệ</button>
  </>}
  {screen==='home'&&!pick&&<>
  <img className="qs-brand" src="/quest/brand.webp" alt="Archimedes Books"/>
- <img className="qs-title" src="/quest/title.webp" alt="Knowledge Quest · Hành trình chinh phục tri thức"/>
- <img className="qs-hero" src="/quest/hero.webp" alt="Reka"/>
+ <img className="qs-title" src="/quest/tet/title.webp" alt="Ghép Lộc Đón Xuân"/>
+ <img className="qs-hero" src="/quest/tet/reka.webp" alt="Reka"/>
  <button className="qs-help" onClick={onHelp}><CircleHelp/>Thể lệ</button>
  <button className="qs-start" disabled={disabled} onClick={()=>choose(true)}><Play fill="currentColor"/>{label||'Bắt đầu'}</button>
  <button className="qs-ranks" onClick={onTop}><Trophy/>Bảng xếp hạng</button>
  </>}
  {screen==='play'&&<>
- <img className="qs-reader-owl" src={'/quest/'+(reaction?(combo>1?'wand':'wave'):poses[world])+'.webp'} alt="Reka"/>
+ <img className="qs-reader-owl" src={'/quest/tet/'+(reaction?'star':'reka')+'.webp'} alt="Reka"/>
  <button className="qs-audio" aria-pressed={sound} aria-label={sound?'Tắt âm':'Bật âm'} onClick={toggle}>{sound?<Volume2/>:<VolumeX/>}</button>
  <div className="qs-points"><ScoreCounter value={score}/></div>
- <strong className={time<=10?"qs-clock qs-urgent":"qs-clock"} style={{color:time<=10?'#ffcd7d':'white'}} aria-label={'Thời gian '+clock}>{clock}</strong>
+ <strong className={time<=10?"qs-clock qs-urgent":"qs-clock"}  aria-label={'Thời gian '+clock}>{clock}</strong>
  <div className="qs-time"><i style={{width:100*time/duration+'%'}}/><span>★　★　★</span></div>
  {children}
  {burst?.blast&&<div key={'fx'+(burst.score??burst.key)} className={'qs-blast '+burst.blast} aria-hidden="true">
@@ -113,6 +113,8 @@ export default function QuestScene({mission,selected,board,best,total,more,statu
  {tip!=null&&<button className="qs-tip" aria-live="polite" onClick={()=>setTip(null)}><strong>{titles[tip-6]||questNames[tip]}</strong> {tip<6?'Đổi hai ô liền kề để ghép ít nhất 3 hình giống nhau.':tips[tip-6]}</button>}
  </>}
  {!pick&&screen==='result'&&<>
+ <img className="qs-winner" src="/quest/tet/star.webp" alt="Reka"/>
+ <div className="qs-panel"><strong>Tuyệt vời!</strong><span>Điểm số</span><span>Xếp hạng</span></div>
  <div className="qs-final"><ScoreCounter value={score} from={0}/></div><strong aria-label={rank?'Hạng '+rank:'Chưa xếp hạng'} className="qs-position">{rank?'#'+fmt(rank):'—'}</strong>
  <button className="qs-replay" onClick={canReplay?()=>choose(true):onStart} disabled={disabled}><RotateCw/>{label||'Chơi lại'}</button>
  <button className="qs-view" onClick={onTop}><Trophy/>Bảng xếp hạng</button>
@@ -120,11 +122,11 @@ export default function QuestScene({mission,selected,board,best,total,more,statu
  {screen==='top'&&<>
  <button className="qs-close" onClick={onClose} aria-label="Đóng bảng xếp hạng"><X/></button>
  <h1><Trophy/> Bảng xếp hạng</h1>
- {[1,2,3].map(n=><strong key={n} className={'qs-podium qs-p'+n}><img src={'/quest/'+['wand','wave','happy'][n-1]+'.webp'} alt=""/><i>{n}</i>{rows[n-1]?fmt(rows[n-1].score):'—'}</strong>)}
+ {[1,2,3].map(n=><strong key={n} className={'qs-podium qs-p'+n}><img src={'/quest/tet/'+(n===2?'reka':'star')+'.webp'} alt=""/><i>{n}</i>{rows[n-1]?fmt(rows[n-1].score):'—'}</strong>)}
  <div className="qs-list" aria-label="Bảng xếp hạng chung" tabIndex={0}>
  <small>{status||"Bảng xếp hạng chung"}</small>
  {!status&&!rows.length&&<p>Chưa có lượt chơi hoàn thành.</p>}
- {rows.map(r=><div key={r.rank} className={rank===r.rank?'qs-me':''}><b>{r.rank}</b><img src="/quest/wave.webp" alt=""/><span>{r.rank===rank?'Bạn':'Người chơi '+String(r.rank).padStart(2,'0')}</span><b>{fmt(r.score)}</b></div>)}
+ {rows.map(r=><div key={r.rank} className={rank===r.rank?'qs-me':''}><b>{r.rank}</b><img src="/quest/tet/reka.webp" alt=""/><span>{r.rank===rank?'Bạn':'Người chơi '+String(r.rank).padStart(2,'0')}</span><b>{fmt(r.score)}</b></div>)}
  {rows.length<total&&<button className="qs-more" onClick={more}>Xem thêm</button>}
  </div>
  <strong className="qs-best"><small>Điểm cao nhất</small>{fmt(best??score)}</strong><strong className="qs-high"><small>Thứ hạng</small>{rank?'#'+rank:'—'}</strong>
