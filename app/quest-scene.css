@@ -87,7 +87,7 @@
  .qs .qs-fall,.campaign.match-quest .qs .tile-fall{animation:qs-fall 135ms cubic-bezier(.26,.52,.44,1) both}
  .qs .q-grid .pop span,.campaign.match-quest .qs .tile-pop{animation:qs-pop 95ms ease-in both}
  .qs .q-grid .pop:after{content:'';position:absolute;inset:45%;z-index:2;pointer-events:none;background:white;border-radius:50%;box-shadow:0 -4cqw #ffe972,0 4cqw #fff,4cqw 0 #ffe786,-4cqw 0 white,3cqw 3cqw #fff9af,-3cqw -3cqw white;animation:qs-stars 95ms ease-out both}
- .qs .lit,.qs .match-cell.hint,.qs-urgent{animation:qs-pulse .85s ease-in-out infinite}
+ .qs .lit img,.qs .match-cell.hint img,.qs-urgent{animation:qs-pulse .85s ease-in-out infinite}
  .qs .q-grid>strong{animation:qs-count .24s ease-out}
 }
 @media(prefers-reduced-motion:reduce){.qs-burst{display:none}.qs .qs-time i{transition:none}}
@@ -137,3 +137,22 @@
 .qs .qs-audio{color:white;background:#2155ba;border-radius:50%;width:11%;height:5.6%;top:1.5%;box-shadow:0 2px 3px #1237}
 .qs .qs-audio img{width:100%}
 .qs .qs-tip{pointer-events:auto}
+.qs-pick .qs-cards{inset:16% 4% auto;gap:3cqw}
+.qs .qs-cards button{display:block;position:relative;border-radius:5cqw;background:#fffdf4;overflow:hidden;padding-bottom:2.5cqw;color:#102b59}
+.qs .qs-cards button:hover:not(:disabled){background:#fff1bd}
+.qs-cards img{height:34cqw;object-fit:cover;object-position:top}
+.qs-cards span,.qs-cards b,.qs-cards small{display:block;position:static}
+.qs-cards span{font-size:4.45cqw;margin:1.5cqw 0 .8cqw}
+.qs-cards b{font-size:3.45cqw}
+.qs-cards small{font-size:3.1cqw;font-weight:600;margin-top:.6cqw}
+.qs-pick p{bottom:16%;font-size:3.5cqw}
+.qs .qs-rules{bottom:6%}
+.qs-task,.qs .qs-realm{background:#062455f5;color:white;padding:1cqw 3cqw;border-radius:5cqw;left:50%;translate:-50% 0;width:max-content;font-size:3.6cqw;line-height:1.3}
+.qs-task{top:1.2%;border:1px solid #ffffff90}
+.qs-result .qs-task{top:90%;font-size:3.3cqw}
+.qs .qs-realm{bottom:.2%;font-size:3.3cqw;padding:.65cqw 3cqw}
+.qs-play.realm1{--hud:#065347}
+.qs-play.realm2{--hud:#57198f}
+.qs-play.realm3{--hud:#873216}
+.qs-play .qs-points,.qs-play .qs-clock,.qs-play .qs-task,.qs-play .qs-realm{background:linear-gradient(var(--hud,#154fae),#071d4c)}
+.qs-play .qs-time{box-shadow:0 0 0 4px var(--hud,#185bce),0 0 0 5px #fff}

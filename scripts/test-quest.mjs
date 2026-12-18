@@ -34,3 +34,16 @@ const initial=createBoard(19),pair=questHint(initial.board);
 assert.equal(replayQuest(19,[pair]),questMove(initial.board,initial.rng,...pair).score);
 assert.equal(replayQuest(19,[[0,63]]),null);
 assert.equal(replayQuest(19,Array(601).fill(pair)),null);
+
+import {missionGain} from '../lib/quest.js';
+import {swap} from '../lib/match3.js';
+for(const world of [1,2]){
+ const board=Array.from({length:64},(_,i)=>(i%8+2*(i>>3))%5);
+ for(const i of world===1?[16,17,19,26]:[17,19,26,34,10])board[i]=5;
+ const hint=questHint(board,world);
+ assert.equal(missionGain(world,swap(board,...hint),1,0),1);
+ assert.ok(questMove(board,99,...hint));
+ assert.equal(questHint(board,3),null);
+}
+assert.equal(missionGain(2,initial.board,2,100),0);
+assert.equal(missionGain(2,initial.board,3,100),1);

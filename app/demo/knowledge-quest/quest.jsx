@@ -1,8 +1,8 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
-import QuestScene,{QuestTile,QuestRules} from '../../quest-scene';
+import QuestScene,{QuestTile,QuestRules,useMission} from '../../quest-scene';
 import {createBoard,adjacent} from '../../../lib/match3';
-import {questNames as names,questHint,questMove} from '../../../lib/quest';
+import {realms,questNames as names,questHint,questMove} from '../../../lib/quest';
 import {createMatchAudio} from '../../../lib/match-audio';
 
 
@@ -15,6 +15,7 @@ async function request(payload){
 const fmt=n=>n.toLocaleString('vi-VN');
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 export default function Quest(){
+ const mission=useMission();
  const [screen,show]=useState('home'),[game,setGame]=useState(null),[stage,setStage]=useState(null);
  const [selected,select]=useState(null),[hint,setHint]=useState([]),[seconds,tick]=useState(93);
  const [message,say]=useState(''),[sound,mute]=useState(true),[status,setStatus]=useState(''),[busy,setBusy]=useState(false);
@@ -64,10 +65,10 @@ export default function Quest(){
  const active=screen==='play'&&seconds<=90&&seconds>0;
  useEffect(()=>{
   setHint([]);
-  if(!active||stage)return;
-  const timer=setTimeout(()=>setHint(questHint(game.board)),4000);
+  if(!active||stage||!realms[mission.world].delay)return;
+  const timer=setTimeout(()=>setHint(questHint(game.board,mission.world)),realms[mission.world].delay);
   return ()=>clearTimeout(timer);
- },[active,game,stage,selected]);
+ },[active,game,stage,selected,mission.world]);
  useEffect(()=>{
   if(stage||!queued.current)return;
   const pair=queued.current;queued.current=null;
@@ -94,6 +95,7 @@ export default function Quest(){
    say('Chưa ghép được. Thử một cặp khác nhé!');play('invalid');
    setStage(null);lock.current=false;return;
   }
+  mission.advance(result.stages[0].before,result.combo,result.score);
   session.current?.moves.push([a,b]);
   let score=game.score;
   for(const [i,s] of result.stages.entries()){
@@ -129,10 +131,10 @@ export default function Quest(){
   if(stage?.falls?.[i])return {'--fall':stage.falls[i]};
  }
  return <main className="quest">
- {screen!=='guide'&&<QuestScene screen={screen} local rank={ranking.rank} best={ranking.best} total={ranking.total} rows={ranking.rows}
+ {screen!=='guide'&&<QuestScene mission={mission} screen={screen} local rank={ranking.rank} best={ranking.best} total={ranking.total} rows={ranking.rows}
  selected={selected} board={game?.board} disabled={busy||status==='Đang tải…'} status={status} more={()=>leaderboard(ranking.rows.length)}
  score={screen==='play'&&burst?burst.score:game?.score} burst={burst} seconds={seconds} sound={sound} toggle={()=>mute(!sound)}
- onTop={()=>{show('top');void leaderboard()}} onClose={()=>show('home')} onHelp={()=>show('guide')} onStart={start}
+ onTop={()=>{show('top');void leaderboard()}} onClose={()=>show('home')} onHelp={()=>show('guide')} onStart={()=>{if(screen==='result')mission.reset();void start()}}
  note={screen==='result'?status||'Kỷ lục cá nhân: '+fmt(ranking.best??game.score):busy?'Đang chuẩn bị…':''}>
  {screen==='play'&&<div className="q-grid" onPointerCancel={()=>touch.current=null}>
  {(stage||game).board.map((v,i)=><button key={i} disabled={!active} aria-label={names[v]+' '+(i+1)} aria-pressed={selected===i}

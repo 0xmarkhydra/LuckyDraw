@@ -3,8 +3,8 @@ import {memo,useEffect,useRef,useState} from 'react';
 import {Candy,Cherry,Diamond,Star,Heart,Hexagon,Trophy,Clock3,Phone,ArrowRight,RotateCw,Gamepad2,Gift,ShieldCheck,ChevronDown,Volume2,VolumeX,X,Zap,LoaderCircle,Medal,Sparkles} from 'lucide-react';
 import {clockSample,animationStages} from '../lib/match-timing';
 import {createMatchAudio} from '../lib/match-audio';
-import QuestScene,{QuestRules,QuestTile,ScoreCounter} from './quest-scene';
-import {questMove,questHint,questNames} from "../lib/quest";
+import QuestScene,{useMission,QuestRules,QuestTile,ScoreCounter} from './quest-scene';
+import {realms,questMove,questHint,questNames} from "../lib/quest";
 import {swap,matches,createBoard,move,adjacent,prepareSwap,possible} from '../lib/match3';
 import {matchAvailability,matchPlayerLabels} from '../lib/match-lifecycle';
 import {normalizePhone} from '../lib/phone';
@@ -25,6 +25,7 @@ export default function MatchGame({slug,initial,preview:previewProp=false,embedd
  const id=useRef(null),rng=useRef(1),locked=useRef(false),delta=useRef(0),root=useRef(null),finished=useRef(false),entryRef=useRef(null),rulesRef=useRef(null),audio=useRef(null),audioBank=useRef(null),soundEnabled=useRef(true),lastTick=useRef(null),playingRef=useRef(false),queued=useRef(null),bufferSeq=useRef(null),bufferTap=useRef(null),resultTimer=useRef(null),boardRef=useRef(null),pointer=useRef(null),skipClick=useRef(false),alive=useRef(true),hintTimer=useRef(null),deadline=useRef(null),celebrationTimer=useRef(null),syncTimer=useRef(null);
  const quest=initial?.match_variant==='quest';
  const key='luckydraw:match:'+slug;
+ const mission=useMission(quest&&!preview?key+':mission':null);
  const playing=!!state&&time>0,complete=!!state&&time===0&&!busy;
  playingRef.current=playing;rankingOpen.current=quest&&rankOpen;
  useEffect(()=>{try{const enabled=localStorage.getItem('luckydraw:match-sound')!=='off';soundEnabled.current=enabled;setSound(enabled)}catch{}},[]);
@@ -40,8 +41,8 @@ export default function MatchGame({slug,initial,preview:previewProp=false,embedd
  useEffect(()=>{if(playing&&time<=10&&time>0&&lastTick.current!==time){lastTick.current=time;cue(time<=3?'urgent':'tick')}},[playing,time]);
  function celebrate(level,points,cell){clearTimeout(celebrationTimer.current);setCelebration({level,points,cell,key:performance.now()});celebrationTimer.current=setTimeout(()=>setCelebration(null),level>1?850:480)}
  function resetVisual(){bufferSeq.current=null;bufferTap.current=null;setVisual(null);setPhase('idle');setPopping([]);setFalls([]);setSwapPair(null)}
- function armHint(board){clearTimeout(hintTimer.current);setHint([]);if(!board)return;hintTimer.current=setTimeout(()=>{if(!locked.current&&alive.current){const pair=quest?questHint(board):possible(board);if(pair)setHint(pair)}},4500)}
- useEffect(()=>{if(playing&&!busy)armHint(state.board);else {clearTimeout(hintTimer.current);setHint([])}return()=>clearTimeout(hintTimer.current)},[playing,busy,state?.seq]);
+ function armHint(board){clearTimeout(hintTimer.current);setHint([]);if(!board||(quest&&!realms[mission.world].delay))return;hintTimer.current=setTimeout(()=>{if(!locked.current&&alive.current){const pair=quest?questHint(board,mission.world):possible(board);if(pair)setHint(pair)}},quest?realms[mission.world].delay:4500)}
+ useEffect(()=>{if(playing&&!busy)armHint(state.board);else {clearTimeout(hintTimer.current);setHint([])}return()=>clearTimeout(hintTimer.current)},[playing,busy,state?.seq,mission.world]);
  function closeEntry(){if(!locked.current)setEntryOpen(false)}
  function requestStart(){if(locked.current||recovering||recoveryError)return;unlockSound();cue('select');if(preview)void start();else if(availability==='open'){setError('');setEntryOpen(true)}else if(['ended','finalized'].includes(availability)){setPractice(true)}}
  useEffect(()=>{if(practice&&!state&&!locked.current)void start()},[practice]);
@@ -81,6 +82,7 @@ export default function MatchGame({slug,initial,preview:previewProp=false,embedd
   const result=await settled;clearTimeout(syncTimer.current);if(!alive.current)return;setSyncing(false);if(result.error)throw result.error;
   const d=result.data;const readyAt=performance.now()+(preview?0:Math.max(0,Math.min(200,d.cooldownMs??200)));
   if(d.invalid||d.conflict){if(!preview)apply(d);return}
+  if(quest)mission.advance(prepared.board,d.combo,d.delta);
   // The authoritative board and score are committed immediately, but the
   // visual overlay plays the verified cascade separately.
   if(preview)setState(d);else apply(d,false);
@@ -116,10 +118,10 @@ export default function MatchGame({slug,initial,preview:previewProp=false,embedd
  const timerText=String(Math.floor(time/60)).padStart(2,'0')+':'+String(time%60).padStart(2,'0');
  return <main ref={root} className={'campaign match-game'+(quest?' match-quest':'')+(embedded?' campaign-embedded match-embedded':'')+(playing?' is-playing':!state?' is-entry':'' )}>
  {quest?<div className="qs-wrap" ref={boardRef}>
- <QuestScene total={total} more={()=>leaderboard(rows.length/50)} selected={selected} board={board} burst={celebration} screen={rankOpen?'top':complete?'result':state?'play':'home'} rank={rank} rows={rows} score={complete?state.score:state?scoreTarget:null} seconds={time} duration={duration}
+ <QuestScene mission={mission} total={total} more={()=>leaderboard(rows.length/50)} selected={selected} board={board} burst={celebration} screen={rankOpen?'top':complete?'result':state?'play':'home'} rank={rank} rows={rows} score={complete?state.score:state?scoreTarget:null} seconds={time} duration={duration}
  sound={sound} toggle={toggleSound} onTop={()=>{setRankOpen(true);void leaderboard()}} onClose={()=>setRankOpen(false)} onHelp={()=>setRulesOpen(true)}
  disabled={complete?recovering:entryDisabled} label={complete?preview?'Chơi lại':'Cập nhật':entryDisabled?entryLabel:canPractice?'Chơi thử':'Bắt đầu'}
- onStart={complete?preview?start:()=>{void recover();void leaderboard()}:requestStart}
+ onStart={complete?preview?()=>{mission.reset();void start()}:()=>{void recover();void leaderboard()}:requestStart}
  note={rankOpen?undefined:complete?state.reward?state.reward+(state.delivered?' · Đã trao':' · Chờ xác minh'):preview?'Lượt chơi thử':state.finalized?'Kết quả chính thức':'Thứ hạng tạm thời':playing?hint.length?'Thử đổi hai ô sáng nhé!':syncing?'Đang đồng bộ…':'':preview?'Chơi thử · '+duration+' giây':cfg.title}>
   <div className={'match-board'+(!state?' is-demo':'')+(complete?' is-complete':'')+(busy?' is-busy':'')+' phase-'+phase} aria-label="Bàn chơi 8 × 8" onPointerDown={pointerDown} onPointerMove={swipe} onPointerUp={pointerUp} onPointerCancel={()=>{pointer.current=null}} onClick={boardClick}>{board.map((v,i)=>{const swapped=swapPair?.includes(i),other=swapped?swapPair[0]===i?swapPair[1]:swapPair[0]:i;const pop=popping.includes(i),fall=phase==='fall'?falls[i]||0:0;return <CandyCell quest={quest} key={i} v={v} i={i} playing={playing} disabled={!playing||recovering||recoveryError} selected={selected===i} hint={hint.includes(i)} pop={pop} fall={fall} swapX={other%8-i%8} swapY={Math.floor(other/8)-Math.floor(i/8)} effect={fall||pop?effectId:0}/>})}</div>
  </QuestScene>

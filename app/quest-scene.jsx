@@ -1,11 +1,28 @@
 import {useState,useEffect,useRef} from 'react';
-import {questNames} from '../lib/quest';
+import {questNames,realms,missionGain} from '../lib/quest';
 import {Play,RotateCw,VolumeX,ChevronLeft} from 'lucide-react';
 import './quest-scene.css';
 
 const fmt=n=>n==null?'—':n.toLocaleString('vi-VN');
 export function ScoreCounter({value,from=value}){const [shown,setShown]=useState(from),previous=useRef(from);useEffect(()=>{const start=previous.current;if(start===value)return;if(value<start||window.matchMedia('(prefers-reduced-motion: reduce)').matches){previous.current=value;setShown(value);return}let raf;const begin=performance.now();function tick(now){const p=Math.min(1,(now-begin)/220),n=Math.round(start+(value-start)*(1-Math.pow(1-p,3)));previous.current=n;setShown(n);if(p<1)raf=requestAnimationFrame(tick)}raf=requestAnimationFrame(tick);return()=>cancelAnimationFrame(raf)},[value]);return <strong aria-label={fmt(value)+' điểm'}>{fmt(shown)}</strong>}
-const worlds=['Miền Khám Phá','Miền Tư Duy','Miền Sáng Tạo','Miền Chinh Phục'];
+export function useMission(key){
+ const [world,setWorld]=useState(0),[count,setCount]=useState(0);
+ useEffect(()=>{
+  if(!key)return;
+  try{
+   const saved=JSON.parse(sessionStorage.getItem(key));
+   if(saved&&realms[saved.world]&&Number.isInteger(saved.count)){
+    setWorld(saved.world);setCount(saved.count);
+   }
+  }catch{}
+ },[key]);
+ function update(index,value){
+  setWorld(index);setCount(value);
+  if(key)try{sessionStorage.setItem(key,JSON.stringify({world:index,count:value}))}catch{}
+ }
+ return {world,count,choose:index=>update(index,0),reset:()=>update(world,0),
+  advance:(board,combo,points)=>update(world,Math.min(realms[world].goal,count+missionGain(world,board,combo,points)))};
+}
 const items=[6,8,9,10];
 const tips=['Đổi với ô bên cạnh để xóa cả hàng.','Đổi với ô bên cạnh để xóa cả cột.','Đổi với hình muốn xóa để dọn tất cả hình cùng loại.','Đổi với ô bên cạnh để xóa vùng 3 × 3 quanh vị trí mới.','Đổi với ô bên cạnh để xóa cụm ngẫu nhiên và nhận 30 điểm thưởng.'];
 export function QuestRules(){
@@ -16,8 +33,11 @@ export function QuestTile({value}){
  return <><img className={'qs-item item'+item} draggable="false" alt="" src={'/quest/item'+item+'.webp'}/>{(value===6||value===7)&&<em>{value===6?'↔':'↕'}</em>}</>
 }
 
-export default function QuestScene({selected,board,best,total,more,status,burst,screen,score,rank,rows,seconds,duration=90,sound,toggle,onStart,onTop,onClose,onHelp,disabled,label,children,note,local=false}){
- const [tip,setTip]=useState(null),[choosing,choose]=useState(false),[world,setWorld]=useState(0);
+export default function QuestScene({mission,selected,board,best,total,more,status,burst,screen,score,rank,rows,seconds,duration=90,sound,toggle,onStart,onTop,onClose,onHelp,disabled,label,children,note,local=false}){
+ const [tip,setTip]=useState(null),[choosing,choose]=useState(false);
+ const {world,count}=mission,realm=realms[world];
+ const progress=world===3?score:count;
+ const done=progress>=realm.goal;
  useEffect(()=>{if(screen==='play')choose(false)},[screen]);
  useEffect(()=>{if(screen==='play')setTip(selected==null?null:board?.[selected])},[selected,screen]);
  const pick=screen==='home'&&choosing;
@@ -35,9 +55,9 @@ export default function QuestScene({selected,board,best,total,more,status,burst,
  {pick&&<>
  <button className="qs-back" aria-label="Quay lại" onClick={()=>choose(false)}><ChevronLeft/></button>
  <h1>Chọn miền đất</h1>
- <div className="qs-cards">{worlds.map((name,i)=><button key={name} disabled={disabled} onClick={()=>{setWorld(i);onStart()}}>
- <img src={'/quest/card'+i+'.webp'} alt=""/><span>{name}</span></button>)}</div>
- <p>Chọn giao diện yêu thích · {duration} giây</p>
+ <div className="qs-cards">{realms.map(({name,task,guide},i)=><button key={name} disabled={disabled} onClick={()=>{mission.choose(i);onStart()}}>
+ <img src={'/quest/card'+i+'.webp'} alt=""/><span>Miền {name}</span><b>{task}</b><small>{guide}</small></button>)}</div>
+ <p>{duration} giây · Cùng cách tính điểm, chung bảng hạng</p>
  <button className="qs-rules" onClick={onHelp}>Thể lệ</button>
  </>}
  {screen==='home'&&!pick&&<>
@@ -74,7 +94,9 @@ export default function QuestScene({selected,board,best,total,more,status,burst,
  </div>
  <strong className="qs-best">{fmt(local?best:score)}</strong><strong className="qs-high">{rank?'#'+rank:'—'}</strong>
  </>}
- {screen==='play'&&<small className="qs-realm">{status||worlds[world]}</small>}
+  {screen==='play'&&<small className="qs-realm">{status||'Miền '+realm.name}</small>}
+ {screen==='play'&&<div className="qs-task" aria-live="polite">{done?'✓ Hoàn thành':realm.task} · {fmt(Math.min(progress,realm.goal))}/{fmt(realm.goal)}</div>}
+ {screen==='result'&&<div className="qs-task">{realm.name} · {done?'✓ Hoàn thành':fmt(progress)+' / '+fmt(realm.goal)}</div>}
  {screen!=='play'&&note&&<small className="qs-note" title={note}>{note}</small>}
  </section>
 }
