@@ -3,7 +3,7 @@ import {notFound} from 'next/navigation';
 import MatchGame from '../../match-game';
 import Home from '../../game-client';
 import {db} from '../../../lib/db';
-import {siteOrigin,campaignSeo,questMetadata,questJsonLd} from '../../../lib/campaign-seo';
+import {siteOrigin,campaignSeo,gameMetadata,gameJsonLd} from '../../../lib/campaign-seo';
 export const dynamic='force-dynamic';
 const getCampaign=cache(async slug=>{
  if(!/^[a-z0-9][a-z0-9-]{0,78}[a-z0-9]$/.test(slug))return null;
@@ -15,16 +15,13 @@ const getCampaign=cache(async slug=>{
 export async function generateMetadata({params}){
  const {slug}=await params,cfg=await getCampaign(slug);
  if(!cfg)return {title:'Không tìm thấy chiến dịch | LuckyDraw',robots:{index:false,follow:false}};
- const origin=siteOrigin(),s=campaignSeo(cfg,origin);
- if(cfg.match_variant==='quest')return questMetadata(s,origin);
- return {title:s.title,description:s.description,alternates:{canonical:s.url},robots:{index:s.index,follow:s.index},openGraph:{type:'website',locale:'vi_VN',siteName:'LuckyDraw',title:s.title,description:s.description,url:s.url,images:[{url:s.image,width:1200,height:630,alt:s.title}]},twitter:{card:'summary_large_image',title:s.title,description:s.description,images:[s.image]}};
+ return gameMetadata(campaignSeo(cfg,siteOrigin()));
 }
 export default async function CampaignPage({params}){
  const {slug}=await params,cfg=await getCampaign(slug);if(!cfg)notFound();
- if(cfg.game_type==='match3'){const {id,max_total_plays,...settings}=cfg;return <>
-  {cfg.match_variant==='quest'&&<script type="application/ld+json" dangerouslySetInnerHTML={{__html:questJsonLd(campaignSeo(cfg,siteOrigin()))}}/>}
-  <MatchGame key={slug} slug={slug} initial={settings}/>
- </>;}const {data:prizes,error}=await db().from('prizes').select('id,name').eq('campaign_id',cfg.id).order('id');if(error)throw Error('Không tải được phần thưởng');
+ const schema=<script type="application/ld+json" dangerouslySetInnerHTML={{__html:gameJsonLd(campaignSeo(cfg,siteOrigin()))}}/>;
+ if(cfg.game_type==='match3'){const {id,max_total_plays,...settings}=cfg;return <>{schema}<MatchGame key={slug} slug={slug} initial={settings}/></>;}
+ const {data:prizes,error}=await db().from('prizes').select('id,name').eq('campaign_id',cfg.id).order('id');if(error)throw Error('Không tải được phần thưởng');
  const {id,max_total_plays,...settings}=cfg;
- return <Home key={slug} campaignSlug={slug} initial={{settings,prizes}}/>;
+ return <>{schema}<Home key={slug} campaignSlug={slug} initial={{settings,prizes}}/></>;
 }
