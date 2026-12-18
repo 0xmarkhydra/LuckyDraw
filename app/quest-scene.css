@@ -25,7 +25,7 @@
 .qs-tools{inset:86% 7% 4% 11%;display:flex;justify-content:space-between}
 .qs .qs-tools button{position:relative;width:23%;height:100%}
 .qs-tools b{position:absolute;right:0;bottom:0;background:linear-gradient(#ff9286,#eb2231);border:1px solid #ffcab2;box-shadow:0 2px 3px #5b171790;border-radius:50%;color:white;font-size:4cqw;width:7.6cqw;line-height:7.2cqw}
-.qs .qs-tip{bottom:15%;left:6%;width:88%;background:#fff8e7;color:#153878;padding:3cqw;border-radius:3cqw;font-size:4cqw;z-index:6}
+.qs-play.qs button.qs-tip{left:6%;width:88%;background:#fff8e7;color:#153878;padding:3cqw;border-radius:3cqw;font-size:4cqw;z-index:6}
 .qs-final,.qs-position,.qs-podium,.qs-best,.qs-high{display:grid;align-items:center;font-weight:900;line-height:1;color:#16499e;text-shadow:0 1px white}
 .qs-final{inset:46% 16% 44%;font-size:14cqw}.qs-position{inset:62% 16% 31% 45%;font-size:8.5cqw}
 .qs .qs-replay{top:71.5%;height:9%;font-size:6.2cqw}.qs .qs-view{top:81%;height:7%;width:50%;left:25%;font-size:4cqw}
