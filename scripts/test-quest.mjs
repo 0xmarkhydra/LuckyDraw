@@ -7,11 +7,11 @@ const seo=campaignSeo({title:'AB',slug:'ab',game_type:'match3',match_variant:'qu
 assert.match(seo.title,/Knowledge Quest/);
 assert.doesNotMatch(seo.description,/kẹo/);
 
-for(const [length,power,points] of [[3,null,30],[4,6,60],[5,8,100],[6,9,120],[7,10,120]]){
+for(const [length,power,points] of [[3,null,30],[4,6,60],[5,8,100],[6,10,120],[7,10,120]]){
  const board=Array.from({length:64},(_,i)=>(i%8+2*(i>>3))%5);
  board.fill(5,0,length);board[2]=0;board[10]=5;
  const first=questMove(board,42,10,2).stages[0];
- assert.equal(first.delta,points);
+ assert.equal(first.delta,points);assert.equal(first.hammer,false);
  if(power)assert.equal(first.board[2],power);
 }
 for(const [power,count] of [[6,8],[7,8],[9,9],[10,5]]){
@@ -20,6 +20,9 @@ for(const [power,count] of [[6,8],[7,8],[9,9],[10,5]]){
  const first=questMove(board,27,26,27).stages[0];
  assert.equal(first.removed.size,count);
 }
+const double=Array.from({length:64},(_,i)=>(i%8+2*(i>>3))%5);
+double.splice(0,3,5,4,5);double.splice(8,3,4,5,4);
+assert.equal(questMove(double,42,1,9).stages[0].hammer,true);
 let state=createBoard(968);
 for(let i=0;i<250;i++){
  const pair=questHint(state.board);

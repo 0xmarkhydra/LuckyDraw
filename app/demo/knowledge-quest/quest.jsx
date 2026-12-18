@@ -101,7 +101,7 @@ export default function Quest(){
   for(const [i,s] of result.stages.entries()){
    score+=s.delta;
    play(i?'combo':'pop',i+1);say((i?'Combo ×'+(i+1)+'   ':'')+'+'+fmt(s.delta)+' điểm');
-   setBurst({score,power:[...s.removed].map(i=>s.before[i]).find(v=>v>=6),combo:i+1,points:s.delta,cell:[...s.removed][Math.floor(s.removed.size/2)]});
+   setBurst({score,power:s.hammer?11:[...s.removed].map(i=>s.before[i]).find(v=>v>=6),combo:i+1,points:s.delta,cell:[...s.removed][Math.floor(s.removed.size/2)]});
    if(!fast){
     setStage({board:s.before,removed:s.removed});
     await delay(95);
@@ -134,7 +134,7 @@ export default function Quest(){
  {screen!=='guide'&&<QuestScene mission={mission} screen={screen} local rank={ranking.rank} best={ranking.best} total={ranking.total} rows={ranking.rows}
  selected={selected} board={game?.board} disabled={busy||status==='Đang tải…'} status={status} more={()=>leaderboard(ranking.rows.length)}
  score={screen==='play'&&burst?burst.score:game?.score} burst={burst} seconds={seconds} sound={sound} toggle={()=>mute(!sound)}
- onTop={()=>{show('top');void leaderboard()}} onClose={()=>show('home')} onHelp={()=>show('guide')} onStart={()=>{if(screen==='result')mission.reset();void start()}}
+ onTop={()=>{show('top');void leaderboard()}} onClose={()=>show('home')} onHelp={()=>show('guide')} onStart={start}
  note={screen==='result'?status||'Kỷ lục cá nhân: '+fmt(ranking.best??game.score):busy?'Đang chuẩn bị…':''}>
  {screen==='play'&&<div className="q-grid" onPointerCancel={()=>touch.current=null}>
  {(stage||game).board.map((v,i)=><button key={i} disabled={!active} aria-label={names[v]+' '+(i+1)} aria-pressed={selected===i}
@@ -150,7 +150,7 @@ export default function Quest(){
  </div>}
  </QuestScene>}
  {screen==='guide'&&<section className="qs-guide"><h1>Thể lệ</h1><p>Chọn một miền đất, sau đó vuốt hoặc chạm hai ô liền kề để đổi chỗ. Mỗi lượt kéo dài 90 giây.</p>
- <QuestRules/>
+ <QuestRules demo/>
  <p>Bảng chung ẩn danh, giữ điểm cao nhất theo trình duyệt. Nếu bằng điểm, người đạt trước xếp trên.</p><button onClick={()=>show('home')}>Trang chủ</button><a href="/admin?create=quest">Tạo chiến dịch Knowledge Quest</a></section>}
   </main>
 }

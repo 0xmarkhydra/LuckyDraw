@@ -1,6 +1,11 @@
 .quest,.campaign.match-game.match-quest{display:grid;place-items:center;align-content:center;min-height:100svh;padding:0;gap:0;color:#122961;background:radial-gradient(ellipse at 50% 0,#4391ea,#183d8c 54%,#091d48)}
 .qs{width:min(100vw,51svh,460px);max-width:100%;aspect-ratio:352/691;position:relative;container-type:inline-size;background-size:100% 100%;border-radius:8% / 4%;overflow:hidden;box-shadow:0 0 0 3px #fff9,0 12px 48px #07163980;text-align:center;font-weight:800}
-.qs-home{background-image:url(/quest/welcome.webp)}.qs-play{background-color:#175dbc}.qs-result{background-image:url(/quest/victory.webp)}.qs-top{background-image:url(/quest/top.webp)}
+.qs-home{background:url(/quest/courtyard.webp) center/cover}
+.qs-brand{width:41%;top:1.6%;left:25%;filter:drop-shadow(0 1px 3px #003580)}
+.qs-title{width:85%;top:10%;left:7.5%}
+.qs-hero{width:56%;bottom:25%;left:22%;filter:drop-shadow(0 1.6cqw 1cqw #09205766)}.qs-play{background-color:#175dbc}.qs-result{background-image:url(/quest/victory.webp)}.qs-top{background:url(/quest/sky.webp) center/cover}
+.qs-top h1{display:flex;align-items:center;justify-content:center;gap:2cqw;inset:3% 16% auto;margin:0;font-size:6cqw;color:white;text-shadow:0 2px 3px #092967}
+.qs-top h1 svg{color:#ffdc60}
 .qs>*,.qs .qs-tools button{position:absolute}
 .qs button{min-height:0;border:0;padding:0;margin:0;background:transparent;box-shadow:none;color:inherit;cursor:pointer;font:inherit;transform:none;display:flex;align-items:center;justify-content:center;gap:1.5cqw;touch-action:manipulation}
 .qs svg{width:7cqw;height:auto;stroke-width:3}
@@ -21,13 +26,16 @@
 .qs button.qs-tip{left:6%;width:88%;background:#fff8e7;color:#153878;border-radius:3cqw;z-index:6}
 .qs-final,.qs-position,.qs-podium,.qs-best,.qs-high{display:grid;align-items:center;font-weight:900;line-height:1;color:#16499e;text-shadow:0 1px white}
 .qs-final{inset:46% 16% 44%;font-size:14cqw}.qs-position{inset:62% 16% 31% 45%;font-size:8.5cqw}
-.qs-podium{top:39%;height:4%;width:26%;font-size:5cqw;color:#11295d}
-.qs-p1{left:37%;top:38%;font-size:6.5cqw}.qs-p2{left:8%}.qs-p3{right:7%}
-.qs-list{inset:45% 6% 13%;overflow:auto;font-size:3.9cqw;scrollbar-width:thin}
+.qs-podium{bottom:56%;height:13%;width:29%;font-size:4.9cqw;color:#11295d;border-radius:4cqw 4cqw 0 0;background:linear-gradient(100deg,#a4c2ee,#f8fcff,#b2d0f3);box-shadow:inset 0 2px white,0 0 12px #103c9638;padding-top:5cqw}
+.qs-podium img{position:absolute;width:95%;height:29cqw;bottom:98%;left:2.5%;object-fit:contain;object-position:bottom}
+.qs-podium i{position:absolute;left:31%;width:38%;top:-5cqw;line-height:10cqw;border:2px solid white;border-radius:50%;font-style:normal;background:inherit}
+.qs-p1{left:35.5%;height:18%;background:linear-gradient(100deg,#ffc242,#ffef97,#ffbd32)}.qs-p2{left:6.5%}.qs-p3{right:6.5%;height:11%;background:linear-gradient(100deg,#fcb47d,#ffddbb,#eb9558)}
+.qs-list{inset:43% 4% 14%;background:#fffaf1;border-radius:5cqw;padding:2cqw;box-shadow:0 1cqw 3cqw #16499e40;overflow:auto;font-size:3.9cqw;scrollbar-width:thin}
 .qs-list>div{display:grid;grid-template-columns:12% 10% 1fr auto;align-items:center;padding:1cqw 2cqw;margin:.55cqw 0;background:#ffffff80;border-radius:3cqw;box-shadow:0 1px 1px #13244719}
 .qs-list .qs-me{background:linear-gradient(90deg,#ffebac,#ffcc52,#fff2c5);box-shadow:inset 0 0 0 1px #eda431}
 .qs-list img{border-radius:50%;width:6cqw}.qs-list span{text-align:left;font-weight:500}
-.qs-best,.qs-high{top:95%;height:4%;width:33%;left:22%;font-size:5.4cqw}.qs-high{left:59%}
+.qs-best,.qs-high{top:87%;height:10%;width:45%;left:4%;font-size:5.4cqw;background:#fff;border-radius:4cqw;padding:2cqw}.qs-high{left:51%}
+.qs-top strong small{font-size:3.6cqw;color:#193466}
 .qs-note{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;bottom:.5%;left:4%;width:92%;font-size:3.3cqw;color:#14295b;text-shadow:0 0 3px white,0 0 6px white}
 .qs-result .qs-note{color:white;text-shadow:0 1px 3px #091e45;bottom:4%}
 .qs-reader{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -85,7 +93,7 @@
 .qs-cards img{width:100%;display:block}.qs-cards span{position:absolute;bottom:7%;font-size:4.45cqw;color:#103278;letter-spacing:-.1cqw}
 .qs-pick p{bottom:17%;margin:0;width:100%;background:#fffe;padding:2cqw;font-size:4cqw}
 .qs .qs-rules{bottom:8%;width:36%;left:32%}
-.qs-blank{height:22px;border-bottom:1px solid #9aacd65e}
+.qs-terms{text-align:left;color:#153468;line-height:1.55}.qs-terms h3{margin:1em 0 .3em;font-size:1.09em}.qs-terms p{margin:.45em 0}
 .qs-guide{max-height:98svh;overflow:auto}
 .qs-play{--land:url(/quest/world0.webp);--ink:#215cb4;background-color:#175dbc}
 .realm1{--land:url(/quest/world1.webp);--ink:#116e84}
@@ -123,8 +131,8 @@
 .qs-cards img{height:34cqw;object-fit:cover;object-position:top}
 .qs-cards span,.qs-cards b,.qs-cards small{display:block;position:static}
 .qs-cards span{font-size:4.45cqw;margin:1.5cqw 0 .8cqw}
-.qs-cards b{font-size:3.45cqw}
-.qs-cards small{font-size:3.1cqw;font-weight:600;margin-top:.6cqw}
+.qs-cards b{font-size:3.8cqw;padding-bottom:1.4cqw;color:#2856a1}
+
 .qs-pick p{bottom:16%;font-size:3.5cqw}
 .qs .qs-rules{bottom:6%}
 .qs-task,.qs .qs-realm{background:#062455f5;color:white;padding:1cqw 3cqw;border-radius:5cqw;left:50%;translate:-50% 0;width:max-content;font-size:3.6cqw;line-height:1.3}
