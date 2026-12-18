@@ -1,6 +1,6 @@
 import {useState,useEffect,useRef} from 'react';
 import {questNames,realms,missionGain} from '../lib/quest';
-import {Play,RotateCw,VolumeX,ChevronLeft} from 'lucide-react';
+import {Play,RotateCw,VolumeX,Volume2,ChevronLeft,Trophy,X,CircleHelp} from 'lucide-react';
 import './quest-scene.css';
 
 const fmt=n=>n==null?'—':n.toLocaleString('vi-VN');
@@ -61,13 +61,13 @@ export default function QuestScene({mission,selected,board,best,total,more,statu
  <button className="qs-rules" onClick={onHelp}>Thể lệ</button>
  </>}
  {screen==='home'&&!pick&&<>
- <button className="qs-help" onClick={onHelp}><img src="/quest/help.webp" alt=""/>Thể lệ</button>
+ <button className="qs-help" onClick={onHelp}><CircleHelp/>Thể lệ</button>
  <button className="qs-start" disabled={disabled} onClick={()=>choose(true)}><Play fill="currentColor"/>{label||'Bắt đầu'}</button>
- <button className="qs-ranks" onClick={onTop}>Bảng xếp hạng</button>
+ <button className="qs-ranks" onClick={onTop}><Trophy/>Bảng xếp hạng</button>
  </>}
  {screen==='play'&&<>
  <img className="qs-reader-owl" src="/quest/reader.webp" alt="Reka"/>
- <button className="qs-audio" aria-label={sound?'Tắt âm':'Bật âm'} onClick={toggle}>{sound?<img src="/quest/sound.webp" alt=""/>:<VolumeX/>}</button>
+ <button className="qs-audio" aria-pressed={sound} aria-label={sound?'Tắt âm':'Bật âm'} onClick={toggle}>{sound?<Volume2/>:<VolumeX/>}</button>
  <div className="qs-points"><ScoreCounter value={score}/></div>
  <strong className={time<=10?"qs-clock qs-urgent":"qs-clock"} style={{color:time<=10?'#ffcd7d':'white'}} aria-label={'Thời gian '+clock}>{clock}</strong>
  <div className="qs-time"><i style={{width:100*time/duration+'%'}}/><span>★　★　★</span></div>
@@ -81,10 +81,10 @@ export default function QuestScene({mission,selected,board,best,total,more,statu
  {screen==='result'&&<>
  <div className="qs-final"><ScoreCounter value={score} from={0}/></div><strong aria-label={rank?'Hạng '+rank:'Chưa xếp hạng'} className="qs-position">{rank?'#'+fmt(rank):'—'}</strong>
  <button className="qs-replay" onClick={onStart} disabled={disabled}><RotateCw/>{label||'Chơi lại'}</button>
- <button className="qs-view" onClick={onTop}>Về bảng xếp hạng</button>
+ <button className="qs-view" onClick={onTop}><Trophy/>Bảng xếp hạng</button>
  </>}
  {screen==='top'&&<>
- <button className="qs-close" onClick={onClose} aria-label="Đóng bảng xếp hạng"/>
+ <button className="qs-close" onClick={onClose} aria-label="Đóng bảng xếp hạng"><X/></button>
  {[1,2,3].map(n=><strong key={n} className={'qs-podium qs-p'+n}>{fmt(rows[n-1]?.score)}</strong>)}
  <div className="qs-list" aria-label="Bảng xếp hạng chung" tabIndex={0}>
  <small>{status||"Bảng xếp hạng chung"}</small>

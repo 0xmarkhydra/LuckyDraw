@@ -115,3 +115,9 @@
 /* Match workspace uses the wheel shell. Keep the game canvas isolated from admin control styling. */
 .aw-shell .match-tier{border-color:var(--border);background:var(--surface-soft);border-radius:14px}.aw-shell .match-admin-table{border:1px solid var(--border);border-radius:12px}.aw-shell .match-rank-head h2{font-size:17px}.aw-shell .match-tier h3{font-size:16px}.aw-shell .match-tier textarea{font-size:16px}.aw-shell .match-game button.match-cell{min-height:0!important;opacity:1!important;padding:3px!important}.aw-shell .match-game .play-primary{color:#822037}.aw-shell .match-game .campaign-header .rules-link{color:#fff7e6}.aw-shell .match-game .campaign-header .play-sound{color:#fff7e6;min-height:44px}.aw-shell .match-game .match-result button{background:#b61e36;color:#fff}.aw-shell .match-game .prize-legend-heading{background:transparent;color:#fff8ed}.aw-shell .match-game .play-entry-dialog input{font-size:16px}.aw-shell .match-game .entry .spin-button{background:#b61e36;color:white}.aw-shell .match-game .match-board-cover{pointer-events:none}
 .aw-launch-card .aw-preview-caption{font-size:12px;margin:12px 0 0;line-height:1.5;color:var(--muted)}.aw-top-actions .aw-preview-button{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}.aw-launch-actions .secondary{min-height:44px}
+
+@media(hover:hover){
+ .aw-directory .aw-game-choice button.secondary:hover:not(:disabled){background:#fff5f7;border-color:#bf7183;color:#792039}
+ .aw-directory .aw-game-choice button.secondary[aria-pressed=true]:hover{background:#f6dfe6;color:#7e1932}
+}
+.aw-directory .aw-game-choice button[aria-pressed=true]{box-shadow:inset 0 0 0 1px #a52b43}
