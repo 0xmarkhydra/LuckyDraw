@@ -14,6 +14,13 @@ for(const [length,power,points] of [[3,null,30],[4,6,60],[5,8,100],[6,10,120],[7
  assert.equal(first.delta,points);assert.equal(first.hammer,false);
  if(power)assert.equal(first.board[2],power);
 }
+// Seed 44: five in the left column plus a sixth touching the top.
+const edge=createBoard(44);
+for(const [a,b] of [[24,25],[25,24]]){
+ const step=questMove(edge.board,edge.rng,a,b).stages[0];
+ assert.deepEqual(step.removed,new Set([8,9,16,24,32,40]));
+ assert.deepEqual(step.board.filter(v=>v>=6),[10]);
+}
 for(const [power,count] of [[6,8],[7,8],[9,9],[10,5]]){
  const {board}=createBoard(123);
  board[26]=power;
