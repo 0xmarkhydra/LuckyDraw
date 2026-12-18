@@ -27,8 +27,8 @@ const items=[6,8,9,11,10];
 const effects=['rocket','rocket','rainbow','bomb','snow','hammer'];
 const titles=['Tên lửa','Tên lửa','Cầu vồng','Bom kiến thức','Cú tuyết Reka','Búa Archi'];
 const poses=['read','mini','happy','arms'];
-const sprites=['book-blue','book-red','book-gold','snow'];
-const tips=['Đổi sách xanh ↔ hoặc ↕ để xóa hàng hoặc cột.','Đổi sách xanh ↕ để xóa cả cột.','Đổi sách đỏ với một hình để xóa tất cả hình cùng loại.','Đổi sách vàng với ô bên cạnh để xóa vùng 3 × 3.','Đổi với ô bên cạnh để xóa cụm ngẫu nhiên và nhận 30 điểm thưởng.','Búa xuất hiện khi tạo ít nhất hai nhóm ghép cùng lúc.'];
+const sprites=['book-blue','book-red','book-gold','snow','hammer'];
+const tips=['Đổi sách xanh ↔ hoặc ↕ để xóa hàng hoặc cột.','Đổi sách xanh ↕ để xóa cả cột.','Đổi sách đỏ với một hình để xóa tất cả hình cùng loại.','Đổi sách vàng với ô bên cạnh để xóa vùng 3 × 3.','Ghép 6 hoặc 7 hình để tạo cú. Đổi với ô bên cạnh để xóa cụm ngẫu nhiên và nhận 30 điểm thưởng.','Ghép hai nhóm cùng lúc để tạo búa. Đổi búa với ô liền kề để phá ô đó.'];
 export function QuestRules({limit=5,daily=true,demo=false}){
  return <div className="qs-terms">
  {demo&&<p><strong>Bản chơi thử:</strong> Không cần SĐT, không trừ lượt thật. Thể lệ dưới đây áp dụng cho chiến dịch chính thức.</p>}

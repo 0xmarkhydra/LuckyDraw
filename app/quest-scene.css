@@ -3,7 +3,7 @@
 .qs-home{background:url(/quest/courtyard.webp) center/cover}
 .qs-brand{width:41%;top:1.6%;left:25%;filter:drop-shadow(0 1px 3px #003580)}
 .qs-title{width:85%;top:10%;left:7.5%}
-.qs-hero{width:56%;bottom:25%;left:22%;filter:drop-shadow(0 1.6cqw 1cqw #09205766)}.qs-play{background-color:#175dbc}.qs-result{background-image:url(/quest/victory.webp)}.qs-top{background:url(/quest/sky.webp) center/cover}
+.qs-hero{width:59%;bottom:22.1%;left:20.5%;z-index:1;pointer-events:none;filter:drop-shadow(0 1.6cqw 1cqw #09205766)}.qs-play{background-color:#175dbc}.qs-result{background-image:url(/quest/victory.webp)}.qs-top{background:url(/quest/sky.webp) center/cover}
 .qs-top h1{display:flex;align-items:center;justify-content:center;gap:2cqw;inset:3% 16% auto;margin:0;font-size:6cqw;color:white;text-shadow:0 2px 3px #092967}
 .qs-top h1 svg{color:#ffdc60}
 .qs>*,.qs .qs-tools button{position:absolute}
@@ -108,7 +108,7 @@
 .qs :is(.q-grid button span,.match-piece):has(.item4){background-color:#55e5fc!important}
 .qs :is(.q-grid button span,.match-piece):has(.item5){background-color:#ca99ff!important}
 .qs .q-grid img.qs-item,.match-quest .qs .match-piece img.qs-item{width:93%;height:93%;object-fit:contain;inset:3.5%}
-.qs :is(.q-grid button span,.match-piece):has(:is(.item6,.item7,.item8,.item9)){outline:2px solid #ffd653;box-shadow:0 0 8px #ffdc42;background-color:#fff0cb!important}
+.qs :is(.q-grid button span,.match-piece):has(:is(.item6,.item7,.item8,.item9,.item10)){outline:2px solid #ffd653;box-shadow:0 0 8px #ffdc42;background-color:#fff0cb!important}
 .qs em{position:absolute;bottom:0;right:0;font-size:4cqw;color:#fff;background:#163272;border-radius:50%;font-style:normal}
 .qs .qs-tools{inset:86% 9% 5%;padding:1cqw 3cqw;border-radius:6cqw;background:linear-gradient(#68baff,var(--ink));box-shadow:0 3px 0 #153b87,inset 0 2px 3px #fff}
 .qs .qs-tools button{background:linear-gradient(white,#b1deff);border-radius:30%;box-shadow:0 2px 3px #003374}
@@ -200,4 +200,4 @@
 .qs .qs-tools button:hover:enabled,.qs .qs-tools button[aria-pressed=true]{background:radial-gradient(#679cea,#234987);outline:2px solid #ffdc6e}
 .qs-tools img{width:108%;height:108%;pointer-events:none}
 .qs-burst img{position:absolute;width:11cqw;height:11cqw;right:95%;top:-2cqw;object-fit:contain;rotate:-12deg}
-.qs .q-grid img.qs-item:is(.item6,.item7,.item8,.item9),.match-quest .qs .match-piece img.qs-item:is(.item6,.item7,.item8,.item9){width:110%;height:110%;inset:-5%}
+.qs .q-grid img.qs-item:is(.item6,.item7,.item8,.item9,.item10),.match-quest .qs .match-piece img.qs-item:is(.item6,.item7,.item8,.item9,.item10){width:110%;height:110%;inset:-5%}
