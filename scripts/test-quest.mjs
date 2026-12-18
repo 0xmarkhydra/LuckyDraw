@@ -22,16 +22,21 @@ for(const [power,count] of [[6,8],[7,8],[9,9],[10,5]]){
 }
 const double=Array.from({length:64},(_,i)=>(i%8+2*(i>>3))%5);
 double.splice(0,3,5,4,5);double.splice(8,3,4,5,4);
-for(const length of [6,7]){
+for(const length of [6,7,8]){
  const board=double.slice();
- if(length===7)board[3]=5;
+ if(length>=7)board[3]=5;
+ if(length===8)board[11]=4;
  const result=questMove(board,42,1,9);
- assert.ok(result.board.includes(10));
+ assert.equal(result.stages[0].removed.size,length);
+ assert.deepEqual(result.stages[0].board.filter(v=>v>=6),[11]);
  assert.equal(result.board.filter(v=>v===11).length,1);
  const hammer=result.board.indexOf(11);
  const hit=questMove(result.board,42,hammer,hammer^1);
  assert.ok(hit.stages[0].removed.has(hammer)&&hit.stages[0].removed.has(hammer^1));
 }
+const mixed=double.slice();
+mixed[3]=mixed[4]=5;
+assert.equal(questMove(mixed,42,1,9).stages[0].hammer,false);
 let state=createBoard(968);
 for(let i=0;i<250;i++){
  const pair=questHint(state.board);
