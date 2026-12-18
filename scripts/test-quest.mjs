@@ -4,7 +4,7 @@ import {questMove,questHint} from '../lib/quest.js';
 
 import {campaignSeo} from '../lib/campaign-seo.js';
 const seo=campaignSeo({title:'AB',slug:'ab',game_type:'match3',match_variant:'quest'},'https://example.com');
-assert.match(seo.title,/Knowledge Quest/);
+assert.equal(seo.title,'Ghép Lộc Đón Xuân | AB');
 assert.doesNotMatch(seo.description,/kẹo/);
 
 for(const [length,power,points] of [[3,null,30],[4,6,60],[5,8,100],[6,10,120],[7,10,120]]){
@@ -96,7 +96,9 @@ assert.equal(missionGain(2,initial.board,3,100),1);
 
 import {gameJsonLd} from '../lib/campaign-seo.js';
 const link=campaignSeo({title:'ssss',slug:'ssss',description:'</script>',match_seconds:60,game_type:'match3',match_variant:'quest'},'https://example.com');
-assert.match(link.title,/^Knowledge Quest/);
+assert.equal(link.title,'Ghép Lộc Đón Xuân | Archimedes Books');
+assert.equal(link.image,'https://example.com/quest/tet/share.jpg');
+assert.equal(link.icon,'/quest/tet/icon.png');
 assert.match(link.description,/60 giây/);
 assert.ok(!gameJsonLd(link).includes('<'));
 assert.equal(JSON.parse(gameJsonLd(link)).url,'https://example.com/c/ssss');
