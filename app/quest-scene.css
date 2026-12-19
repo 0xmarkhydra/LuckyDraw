@@ -212,7 +212,7 @@
 .qs-home,.qs-top{background-size:100% 100%}
 .qs-brand{width:34%;left:31%;top:2%;filter:drop-shadow(0 2px 3px #750000)}
 .qs-title{width:84%;left:8%;top:9%}
-.qs-hero{width:61%;left:19.5%;bottom:20.2%;filter:drop-shadow(0 1cqw 1cqw #6e170866)}
+.qs-hero{height:38%;width:auto;left:50%;translate:-50% 0;bottom:20.2%;filter:drop-shadow(0 1cqw 1cqw #6e170866)}
 .qs .qs-start{top:78%;width:72%;left:14%;height:9.8%;font-size:7cqw}
 .qs .qs-ranks{top:88.4%}
 .qs .qs-help{font-size:3.5cqw;padding:0 2cqw;right:2%;top:2%}
@@ -239,7 +239,7 @@
 .qs-play .qs-task,.qs .qs-realm,.qs-result .qs-task{background:#79091a;border:1px solid #ffd57d;color:#fff8db}
 .qs .qs-tools{background:linear-gradient(#ffdc7d,#9c2708);border-color:#ffe992}
 .qs .qs-tools button{background:linear-gradient(white,#ffdf9c);box-shadow:0 2px 0 #a54010;border-color:#ffbd42}
-.qs-winner{width:68%;left:16%;top:4%}
+.qs-winner{height:43%;width:auto;left:50%;translate:-50% 0;top:3%}
 .qs-panel{inset:35% 4% 24%;background:url(/quest/tet/panel.webp) center/100% 100%}
 .qs-panel>*{position:absolute;width:100%;left:0;font-size:5cqw;color:#16264b}
 .qs-panel strong{top:7%;color:#fff8cd;font-size:8cqw;text-shadow:0 3px #81000b}
