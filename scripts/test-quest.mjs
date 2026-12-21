@@ -102,3 +102,12 @@ assert.equal(link.icon,'/quest/tet/icon.png?v=2');
 assert.match(link.description,/60 giây/);
 assert.ok(!gameJsonLd(link).includes('<'));
 assert.equal(JSON.parse(gameJsonLd(link)).url,'https://example.com/c/ssss');
+
+import {maskQuestPhone} from '../lib/phone.js';
+for(const phone of ['+84912345678','0912345678'])assert.equal(maskQuestPhone(phone),'09*****678');
+assert.equal(maskQuestPhone('invalid'),'');
+for(const [i,name] of ['row','column','color','area'].entries()){
+ const {board}=createBoard(42);
+ board[0]=6+i;
+ assert.equal(questMove(board,42,0,1).stages[0].blast,name);
+}

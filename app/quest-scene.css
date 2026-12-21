@@ -212,8 +212,8 @@
 .qs-home,.qs-top{background-size:100% 100%}
 .qs-brand{width:34%;left:31%;top:2%;filter:drop-shadow(0 2px 3px #750000)}
 .qs-title{width:84%;left:8%;top:9%}
-.qs-hero{height:38%;width:auto;left:50%;translate:-50% 0;bottom:20.2%;filter:drop-shadow(0 1cqw 1cqw #6e170866)}
-.qs .qs-start{top:78%;width:72%;left:14%;height:9.8%;font-size:7cqw}
+.qs-hero{height:38%;width:auto;left:50%;translate:-50% 0;bottom:19%;filter:drop-shadow(0 1cqw 1cqw #6e170866)}
+.qs .qs-start{z-index:2;top:76.8%;width:72%;left:14%;height:9.8%;font-size:7cqw}
 .qs .qs-ranks{top:88.4%}
 .qs .qs-help{font-size:3.5cqw;padding:0 2cqw;right:2%;top:2%}
 .qs .qs-ranks,.qs .qs-view{width:61%;left:19.5%}
@@ -255,3 +255,21 @@
 .qs :is(.qs-start,.qs-replay,.qs-ranks,.qs-view,.qs-rules,.qs-help,.qs-cards button):hover:enabled{filter:brightness(1.08) drop-shadow(0 3px 4px #8a280a66);color:#640d10}
 .qs :is(.qs-start,.qs-replay):hover:enabled{background:transparent url(/quest/tet/gold.webp) center/100% 100%}
 .qs :is(.qs-help,.qs-ranks,.qs-view,.qs-rules):hover:enabled{background:transparent url(/quest/tet/cream.webp) center/100% 100%}
+
+.qs-top .qs-back{top:1%;left:2%}
+.qs .qs-back,.qs .qs-close,.qs .qs-forget{background:linear-gradient(#fffbe2,#ffda85);color:#80101a;box-shadow:0 3px #98220b}
+.qs .qs-forget{top:2%;left:2%;min-height:40px;border-radius:6cqw;padding:0 3cqw;font-size:3.5cqw}
+.qs-recipe{display:flex;align-items:center;gap:12px;border-top:1px solid #a23b1526;padding:6px 0}
+.qs-recipe img{width:48px;height:48px;object-fit:contain}
+.qs-recipe strong{color:#941a18}
+.qs-blast.color,.qs-blast.area{--flare:#ffbb47}
+.qs-blast strong{background:#850e16}
+.qs-blast i{color:#fff7a2;font:normal 6cqw/1 sans-serif;text-shadow:0 0 1cqw #ff7300,0 0 2cqw white}
+.qs-blast i:nth-child(odd){color:#ffb5c9;font-size:8cqw}
+.qs img.qs-item:is(.item6,.item7,.item8,.item9,.item10){background:radial-gradient(circle,#fff 25%,#ffdd53a6 52%,transparent 72%);filter:drop-shadow(0 0 2px #ffea56)}
+@media(prefers-reduced-motion:no-preference){
+ .qs img.qs-item:is(.item6,.item7,.item8,.item9,.item10){animation:qs-glow .76s ease-in-out infinite alternate}
+ .qs-blast i{animation:qs-confetti .55s ease-out both}
+}
+@keyframes qs-glow{from{scale:.89}to{scale:1.04;filter:brightness(1.16) drop-shadow(0 0 4px gold)}}
+@keyframes qs-confetti{from{transform:rotate(var(--turn)) translateY(5cqw) scale(.3)}70%{opacity:1}to{transform:rotate(var(--turn)) translateY(var(--reach)) rotate(160deg);opacity:0}}

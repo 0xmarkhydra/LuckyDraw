@@ -149,7 +149,7 @@ export default function Quest(){
  <span className="qs-reader" aria-live="polite">{hint.length?'Thử đổi hai ô sáng nhé!':message}</span>
  </div>}
  </QuestScene>}
- {screen==='guide'&&<section className="qs-guide"><h1>Thể lệ</h1><p>Chọn một miền đất, sau đó vuốt hoặc chạm hai ô liền kề để đổi chỗ. Mỗi lượt kéo dài 90 giây.</p>
+ {screen==='guide'&&<section className="qs-guide"><h1>Cách chơi & thể lệ</h1><p>Chọn một miền đất, sau đó vuốt hoặc chạm hai ô liền kề để đổi chỗ. Mỗi lượt kéo dài 90 giây.</p>
  <QuestRules demo/>
  <p>Bảng chung ẩn danh, giữ điểm cao nhất theo trình duyệt. Nếu bằng điểm, người đạt trước xếp trên.</p><button onClick={()=>show('home')}>Trang chủ</button><a href="/admin?create=quest">Tạo chiến dịch Knowledge Quest</a></section>}
   </main>

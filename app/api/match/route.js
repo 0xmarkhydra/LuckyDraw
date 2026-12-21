@@ -3,6 +3,7 @@ import {NextResponse} from 'next/server';
 import {randomBytes} from 'node:crypto';
 import {db,account,normalizePhone} from '../../../lib/db';
 import {drawQuotaHashes,devicePattern} from '../../../lib/draw-quota';
+import {maskQuestPhone} from '../../../lib/phone';
 import {questMove} from '../../../lib/quest';
 import {createBoard,move} from '../../../lib/match3';
 import {validSlug,verifyWidgetToken} from '../../../lib/widget';
@@ -22,7 +23,7 @@ export async function GET(req){
  const cutoff=new Date().toISOString();const {data:rows,error:rankError}=await c.rpc('match_report',{p_campaign:cfg.id,p_cutoff:cutoff,p_limit:admin||quest?50:20,p_offset:page*50});if(rankError)throw Error();
  const {count,error:countError}=await c.rpc('match_best',{p_campaign:cfg.id,p_cutoff:cutoff},{head:true,count:'exact'}).select('id');if(countError)throw Error();
  const {id,match_rewards,max_total_plays,...settings}=cfg;settings.published=cfg.active;settings.availability=matchAvailability(cfg);settings.active=settings.availability==='open';settings.rewardTiers=match_rewards.map(({from,to,name})=>({from,to,name}));
- return json({settings,total:count,rows:rows.map(r=>quest&&!admin?{rank:r.rank,score:r.score}:({rank:r.rank,phone:admin?r.phone:mask(r.phone),score:r.score,scoreAt:r.score_at,reward:r.reward,...(admin?{code:r.code,deliveredAt:r.delivered_at,origin:r.origin}: {})}))});
+ return json({settings,total:count,rows:rows.map(r=>quest&&!admin?{rank:r.rank,score:r.score,phone:maskQuestPhone(r.phone)}:({rank:r.rank,phone:admin?r.phone:mask(r.phone),score:r.score,scoreAt:r.score_at,reward:r.reward,...(admin?{code:r.code,deliveredAt:r.delivered_at,origin:r.origin}: {})}))});
  }catch{return fail('Không tải được bảng xếp hạng.',503)}
 }
 export async function POST(req){
@@ -64,7 +65,7 @@ export async function POST(req){
   if(Date.parse(s.expires_at)<=Date.now()){
    const {data:position,error}=await c.rpc('match_result',{p_campaign:cfg.id,p_id:s.id});if(error)throw Error();result=position;
   }
-  const {data:award,error:awardError}=await c.from('match_awards').select('reward,delivered_at').eq('campaign_id',cfg.id).eq('session_id',result?.id??s.id).maybeSingle();if(awardError)throw Error();return json({...session(s),rank:result?.rank??null,best:result?.best,used:result?.used,finalized:!!cfg.match_finalized_at,reward:award?.reward||null,delivered:!!award?.delivered_at});
+  const {data:award,error:awardError}=await c.from('match_awards').select('reward,delivered_at').eq('campaign_id',cfg.id).eq('session_id',result?.id??s.id).maybeSingle();if(awardError)throw Error();return json({...session(s),maskedPhone:cfg.match_variant==='quest'?maskQuestPhone(s.phone):undefined,rank:result?.rank??null,best:result?.best,used:result?.used,finalized:!!cfg.match_finalized_at,reward:award?.reward||null,delivered:!!award?.delivered_at});
  }
  return fail('Yêu cầu không hợp lệ.');
  }catch{return fail('Hệ thống chưa sẵn sàng.',503)}
