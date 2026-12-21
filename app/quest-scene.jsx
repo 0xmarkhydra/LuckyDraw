@@ -56,7 +56,7 @@ export function QuestTile({value}){
  return <><img className={'qs-item item'+item} draggable="false" alt="" src={'/quest/'+(item<6?'item'+item:effects[value-6])+'.webp'}/>{(value===6||value===7)&&<em>{value===6?'↔':'↕'}</em>}</>
 }
 
-export default function QuestScene({mission,selected,board,best,total,more,status,burst,screen,score,rank,rows,seconds,duration=90,sound,toggle,onStart,onTop,onClose,onHome=onClose,onLogout,showLogin,onHelp,disabled,label,children,note,canReplay=true}){
+export default function QuestScene({mission,selected,board,best,total,more,status,burst,screen,score,rank,rows,seconds,duration=90,sound,toggle,onStart,onTop,onClose,onHome=onClose,onLogout,onLogin,onHelp,disabled,label,children,note,canReplay=true}){
  const [tip,setTip]=useState(null),[choosing,choose]=useState(false);
  const {world,count}=mission,realm=realms[world];
  const progress=world===3?score:count;
@@ -93,7 +93,7 @@ export default function QuestScene({mission,selected,board,best,total,more,statu
  <button className="qs-rules" onClick={onHelp}>Cách chơi</button>
  </>}
  {screen==='home'&&!pick&&<>
- {(onLogout||showLogin)&&<button className="qs-account" disabled={disabled&&!onLogout} onClick={onLogout||(()=>choose(true))}>{onLogout?'Đăng xuất':'Đăng nhập'}</button>}
+ {(onLogout||onLogin)&&<button className="qs-account" disabled={disabled&&!onLogout} onClick={onLogout||onLogin}>{onLogout?'Đăng xuất':'Đăng nhập'}</button>}
  <img className="qs-brand" src="/quest/brand.webp" alt="Archimedes Books"/>
  <img className="qs-title" src="/quest/tet/title.webp" alt="Ghép Lộc Đón Xuân"/>
  <img className="qs-hero" src="/quest/tet/reka.webp?v=2" alt="Reka"/>
