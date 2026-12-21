@@ -257,8 +257,8 @@
 .qs :is(.qs-help,.qs-ranks,.qs-view,.qs-rules):hover:enabled{background:transparent url(/quest/tet/cream.webp) center/100% 100%}
 
 .qs-top .qs-back{top:1%;left:2%}
-.qs .qs-back,.qs .qs-close,.qs .qs-forget{background:linear-gradient(#fffbe2,#ffda85);color:#80101a;box-shadow:0 3px #98220b}
-.qs .qs-forget{top:2%;left:2%;min-height:40px;border-radius:6cqw;padding:0 3cqw;font-size:3.5cqw}
+.qs .qs-back,.qs .qs-close,.qs .qs-account{background:linear-gradient(#fffbe2,#ffda85);color:#80101a;box-shadow:0 3px #98220b}
+.qs .qs-account{top:2%;left:2%;min-height:40px;border-radius:6cqw;padding:0 2cqw;font-size:3.5cqw}
 .qs-recipe{display:flex;align-items:center;gap:12px;border-top:1px solid #a23b1526;padding:6px 0}
 .qs-recipe img{width:48px;height:48px;object-fit:contain}
 .qs-recipe strong{color:#941a18}
