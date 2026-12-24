@@ -28,7 +28,9 @@ const effects=['book-blue','book-blue','book-red','book-gold','snow','hammer'];
 const blasts={row:[6,'Quét ngang'],column:[7,'Quét dọc'],color:[8,'Xóa cùng loại'],area:[9,'Nổ vùng 3 × 3'],hammer:[11,'Búa Archi · Phá cùng loại'],reka:[10,'Reka · Nổ toàn bàn']};
 const titles=['Sách xanh','Sách xanh','Sách đỏ','Sách vàng','Cú tuyết Reka','Búa Archi'];
 const tips=['Ghép 4 ô thẳng hàng. Sách ↔ xóa một hàng, ↕ xóa một cột.','Ghép 4 ô dọc. Đổi sách ↕ để xóa cả cột.','Ghép 5 ô thẳng hàng. Đổi sách với hình muốn xóa trên toàn bàn.','Ghép 5 ô hình L hoặc dấu +. Đổi sách để xóa vùng 3 × 3.','Ghép 5 ô chữ T hoặc từ 6 ô cùng loại nối cạnh có một hàng 3. Đổi cú để nổ toàn bàn và cộng thêm 30 điểm.','Một lần đổi tạo hai nhóm 3 + 3, 3 + 4 hoặc 4 + 4 sẽ nhận búa. Đổi búa với ô liền kề để phá mọi ô cùng loại.'];
-export function QuestRules({limit=5,daily=true,demo=false,endsAt,duration=90}){
+export function QuestRules({limit=5,daily=true,demo=false,endsAt,resultsDate,duration=90}){
+ const end=Date.parse(endsAt);
+ const vnTime=(ms,seconds=false)=>new Date(ms).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit',second:seconds?'2-digit':undefined,day:'2-digit',month:'2-digit',year:'numeric',hourCycle:'h23'});
  return <div className="qs-terms">
  {demo&&<p><strong>Bản chơi thử:</strong> Không cần SĐT, không trừ lượt thật. Thể lệ dưới đây áp dụng cho chiến dịch chính thức.</p>}
  <h3>Hướng dẫn chơi</h3>
@@ -40,7 +42,8 @@ export function QuestRules({limit=5,daily=true,demo=false,endsAt,duration=90}){
  <p>Tất cả người chơi yêu thích các trò chơi trí tuệ và muốn thử sức cùng Archimedes Books đều có thể tham gia.</p>
  <h3>2. Lượt chơi</h3>
  <p>Mỗi số điện thoại được nhận {limit} lượt chơi {daily?'mỗi ngày. Lượt chơi được làm mới lúc 0 giờ hằng ngày (giờ Việt Nam).':'trong chiến dịch.'}</p>
- {(endsAt?Date.parse(endsAt)===Date.parse('2027-02-11T00:00:00+07:00'):demo&&endsAt===undefined)&&<p>Chơi đến hết <strong>23:59 ngày 10/02/2027</strong> (mùng 5 Tết). Lượt cuối bắt đầu chậm nhất lúc {new Date(Date.parse('2027-02-11T00:00:00Z')-duration*1000).toISOString().slice(11,19)} để kịp hoàn thành trước 0 giờ. Công bố kết quả ngày <strong>11/02/2027</strong>.</p>}
+ {Number.isFinite(end)&&<p>Chơi đến hết <strong>{vnTime(end-1)}</strong> (giờ Việt Nam). Lượt cuối bắt đầu chậm nhất lúc {vnTime(end-duration*1000,true)}.</p>}
+ {resultsDate&&<p>Công bố kết quả ngày <strong>{resultsDate.split('-').reverse().join('/')}</strong>.</p>}
  <h3>3. Cách tính điểm và xếp hạng</h3>
  <p>Hệ thống tự động ghi nhận điểm số sau mỗi lượt chơi. Với mỗi số điện thoại, hệ thống sẽ lưu lại mức điểm cao nhất trong các lượt chơi, làm căn cứ xét thứ hạng.</p>
  {limit>1&&<p>Người chơi có thể tham gia nhiều lượt trong ngày để cải thiện thành tích và nâng cao thứ hạng trên bảng xếp hạng.</p>}

@@ -12,7 +12,7 @@ const json=(body,status=200)=>NextResponse.json(body,{status,headers:{'Cache-Con
 const fail=(error,status=400)=>json({error},status);
 const messages={GAME_CLOSED:'Chiến dịch chưa mở hoặc đã kết thúc.',PLAY_LIMIT:'SĐT đã hết lượt chơi.',MATCH_IN_PROGRESS:'SĐT đang có một lượt chưa hết giờ.',CAMPAIGN_LIMIT:'Chiến dịch đã hết lượt.',WIDGET_DISABLED:'Widget không còn khả dụng.',MATCH_ENDED:'Đã hết thời gian.',STALE_MOVE:'Trạng thái đã thay đổi.',MOVE_RATE:'Thao tác quá nhanh.',INVALID_REQUEST:'Phiên chơi không hợp lệ.'};
 const publicSession=s=>({board:s.board,score:s.score,seq:s.seq,duration:Math.round((Date.parse(s.expires_at)-Date.parse(s.started_at))/1000),expiresAt:s.expires_at,serverNow:Date.now()});
-const config=(c,slug)=>c.from('settings').select('id,slug,title,description,game_type,match_variant,active,starts_at,ends_at,match_seconds,play_period,max_plays_per_phone,match_finalized_at,match_rewards,max_total_plays').eq('slug',slug).eq('game_type','match3').maybeSingle();
+const config=(c,slug)=>c.from('settings').select('id,slug,title,description,game_type,match_variant,active,starts_at,ends_at,results_date,match_seconds,play_period,max_plays_per_phone,match_finalized_at,match_rewards,max_total_plays').eq('slug',slug).eq('game_type','match3').maybeSingle();
 const mask=p=>p.slice(0,3)+'******'+p.slice(-3);
 export async function GET(req){
  try{
