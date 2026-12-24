@@ -28,10 +28,10 @@ const effects=['book-blue','book-blue','book-red','book-gold','snow','hammer'];
 const blasts={row:[6,'Quét ngang'],column:[7,'Quét dọc'],color:[8,'Xóa cùng loại'],area:[9,'Nổ vùng 3 × 3'],hammer:[11,'Búa Archi · Phá cùng loại'],reka:[10,'Reka · Nổ toàn bàn']};
 const titles=['Sách xanh','Sách xanh','Sách đỏ','Sách vàng','Cú tuyết Reka','Búa Archi'];
 const tips=['Ghép 4 ô thẳng hàng. Sách ↔ xóa một hàng, ↕ xóa một cột.','Ghép 4 ô dọc. Đổi sách ↕ để xóa cả cột.','Ghép 5 ô thẳng hàng. Đổi sách với hình muốn xóa trên toàn bàn.','Ghép 5 ô hình L hoặc dấu +. Đổi sách để xóa vùng 3 × 3.','Ghép 5 ô chữ T hoặc từ 6 ô cùng loại nối cạnh có một hàng 3. Đổi cú để nổ toàn bàn và cộng thêm 30 điểm.','Một lần đổi tạo hai nhóm 3 + 3, 3 + 4 hoặc 4 + 4 sẽ nhận búa. Đổi búa với ô liền kề để phá mọi ô cùng loại.'];
-export function QuestRules({limit=5,daily=true,demo=false}){
+export function QuestRules({limit=5,daily=true,demo=false,endsAt,duration=90}){
  return <div className="qs-terms">
  {demo&&<p><strong>Bản chơi thử:</strong> Không cần SĐT, không trừ lượt thật. Thể lệ dưới đây áp dụng cho chiến dịch chính thức.</p>}
- <h3>Cách chơi</h3>
+ <h3>Hướng dẫn chơi</h3>
  <p>Vuốt hoặc chạm lần lượt hai ô cạnh nhau để đổi chỗ. Ghép ít nhất 3 hình giống nhau theo hàng ngang hoặc dọc để ghi điểm.</p>
  <h3>Tạo và dùng vật phẩm</h3>
  <p>Đổi vật phẩm với ô bên cạnh để kích hoạt. Chạm biểu tượng dưới bàn chơi để xem lại cách dùng.</p>
@@ -39,7 +39,8 @@ export function QuestRules({limit=5,daily=true,demo=false}){
  <h3>1. Đối tượng tham gia</h3>
  <p>Tất cả người chơi yêu thích các trò chơi trí tuệ và muốn thử sức cùng Archimedes Books đều có thể tham gia.</p>
  <h3>2. Lượt chơi</h3>
- <p>Mỗi số điện thoại được nhận {limit} lượt chơi {daily?'mỗi ngày. Lượt chơi được làm mới lúc 0 giờ hằng ngày (giờ Việt Nam).':'trong chiến dịch.'} Người chơi sử dụng lượt chơi để chinh phục các màn chơi và tích lũy điểm số.</p>
+ <p>Mỗi số điện thoại được nhận {limit} lượt chơi {daily?'mỗi ngày. Lượt chơi được làm mới lúc 0 giờ hằng ngày (giờ Việt Nam).':'trong chiến dịch.'}</p>
+ {(endsAt?Date.parse(endsAt)===Date.parse('2027-02-11T00:00:00+07:00'):demo&&endsAt===undefined)&&<p>Chơi đến hết <strong>23:59 ngày 10/02/2027</strong> (mùng 5 Tết). Lượt cuối bắt đầu chậm nhất lúc {new Date(Date.parse('2027-02-11T00:00:00Z')-duration*1000).toISOString().slice(11,19)} để kịp hoàn thành trước 0 giờ. Công bố kết quả ngày <strong>11/02/2027</strong>.</p>}
  <h3>3. Cách tính điểm và xếp hạng</h3>
  <p>Hệ thống tự động ghi nhận điểm số sau mỗi lượt chơi. Với mỗi số điện thoại, hệ thống sẽ lưu lại mức điểm cao nhất trong các lượt chơi, làm căn cứ xét thứ hạng.</p>
  {limit>1&&<p>Người chơi có thể tham gia nhiều lượt trong ngày để cải thiện thành tích và nâng cao thứ hạng trên bảng xếp hạng.</p>}
@@ -90,14 +91,14 @@ export default function QuestScene({mission,selected,board,best,total,more,statu
  <div className="qs-cards">{realms.map(({name},i)=><button key={name} disabled={disabled} onClick={()=>{mission.choose(i);onStart()}}>
  <img src={'/quest/tet/card'+i+'.webp'} alt=""/><span>Miền {name}</span><b>(Cấp độ {i+1})</b></button>)}</div>
  <p>{duration} giây · Cùng cách tính điểm, chung bảng hạng</p>
- <button className="qs-rules" onClick={onHelp}>Cách chơi</button>
+ <button className="qs-rules" onClick={onHelp}>Hướng dẫn chơi</button>
  </>}
  {screen==='home'&&!pick&&<>
  {(onLogout||onLogin)&&<button className="qs-account" disabled={disabled&&!onLogout} onClick={onLogout||onLogin}>{onLogout?'Đăng xuất':'Đăng nhập'}</button>}
  <img className="qs-brand" src="/quest/brand.webp" alt="Archimedes Books"/>
  <img className="qs-title" src="/quest/tet/title.webp" alt="Ghép Lộc Đón Xuân"/>
  <img className="qs-hero" src="/quest/tet/reka.webp?v=2" alt="Reka"/>
- <button className="qs-help" onClick={onHelp}><CircleHelp/>Cách chơi</button>
+ <button className="qs-help" onClick={onHelp}><CircleHelp/>Hướng dẫn chơi</button>
  <button className="qs-start" disabled={disabled} onClick={()=>choose(true)}><Play fill="currentColor"/>{label||'Bắt đầu'}</button>
  <button className="qs-ranks" onClick={onTop}><Trophy/>Bảng xếp hạng</button>
  </>}
@@ -131,14 +132,19 @@ export default function QuestScene({mission,selected,board,best,total,more,statu
  {homeButton}
  <button className="qs-close" onClick={onClose} aria-label="Đóng bảng xếp hạng"><X/></button>
  <h1><Trophy/> Bảng xếp hạng</h1>
- {[1,2,3].map(n=><strong key={n} className={'qs-podium qs-p'+n}><img src={'/quest/tet/'+(n===1&&rows.length?'star':'reka')+'.webp?v=2'} alt=""/><i>{n}</i>{rows[n-1]?fmt(rows[n-1].score):'—'}</strong>)}
+ <div className="qs-record">
+ <svg viewBox="0 0 100 96" aria-hidden="true"><defs><linearGradient id="medal" x2="0" y2="1"><stop stopColor="#fffbc2"/><stop offset=".55" stopColor="#ffda55"/><stop offset="1" stopColor="#ffa421"/></linearGradient></defs>
+ <path d="M50 4 L65 32 96 37 74 59 79 91 50 76 21 91 26 59 4 37 35 32Z" stroke="#fff5b3" strokeWidth="5" strokeLinejoin="round" fill="url(#medal)"/></svg>
+ <strong><small>Điểm cao nhất</small>{fmt(best??score)}</strong>
+ <b>{rank?'Hạng '+fmt(rank):'Chưa xếp hạng'}</b>
+ </div>
  <div className="qs-list" aria-label="Bảng xếp hạng chung" tabIndex={0}>
  <small>{status||"Bảng xếp hạng chung"}</small>
  {!status&&!rows.length&&<p>Chưa có lượt chơi hoàn thành.</p>}
- {rows.map(r=><div key={r.rank} className={rank===r.rank?'qs-me':''}><b>{r.rank}</b><img src="/quest/tet/reka.webp?v=2" alt=""/><span>{r.phone||(r.rank===rank?'Bạn':'Người chơi '+String(r.rank).padStart(2,'0'))}</span><b>{fmt(r.score)}</b></div>)}
+ {rows.map(r=><div key={r.rank} className={rank===r.rank?'qs-me':''}><b>{r.rank}</b><span>{r.phone||(r.rank===rank?'Bạn':'Người chơi '+String(r.rank).padStart(2,'0'))}</span><b>{fmt(r.score)}</b></div>)}
  {rows.length<total&&<button className="qs-more" onClick={more}>Xem thêm</button>}
  </div>
- <strong className="qs-best"><small>Điểm cao nhất</small>{fmt(best??score)}</strong><strong className="qs-high"><small>Thứ hạng</small>{rank?'#'+rank:'—'}</strong>
+
  </>}
   {screen==='play'&&<small className="qs-realm">{status||'Miền '+realm.name}</small>}
  {screen==='play'&&<div className="qs-task" aria-live="polite">{done?'✓ Hoàn thành':realm.task} · {fmt(Math.min(progress,realm.goal))}/{fmt(realm.goal)}</div>}
