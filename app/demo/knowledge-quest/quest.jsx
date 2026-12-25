@@ -1,8 +1,8 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
-import QuestScene,{QuestTile,QuestRules,useMission} from '../../quest-scene';
-import {createBoard,adjacent} from '../../../lib/match3';
-import {realms,questNames as names,questHint,questMove} from '../../../lib/quest';
+import QuestScene,{hammerTarget,QuestTile,QuestRules,useMission} from '../../quest-scene';
+import {createBoard} from '../../../lib/match3';
+import {questPair,realms,questNames as names,questHint,questMove} from '../../../lib/quest';
 import {createMatchAudio} from '../../../lib/match-audio';
 
 
@@ -77,10 +77,10 @@ export default function Quest(){
  async function move(a,b){
   if(!active||Date.now()>=end.current)return;
   if(lock.current){
-   if(stage?.last&&adjacent(a,b))queued.current=[a,b];
+   if(stage?.last&&questPair(stage.board,a,b))queued.current=[a,b];
    return;
   }
-  if(a==null||!adjacent(a,b)){select(a===b?null:b);play('select');return}
+  if(a==null||!questPair(game.board,a,b)){select(a===b?null:b);play('select');return}
   lock.current=true;
   select(null);setHint([]);
   const fast=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -119,14 +119,16 @@ export default function Quest(){
    if(e.type==='pointerup')touch.current=null;
    return;
   }
+  const hammer=(stage||game).board[p.i]===11;
+  if(hammer&&e.type!=='pointerup')return;
   touch.current=null;skip.current=true;
-  const next=p.i+(Math.abs(x)>Math.abs(y)?Math.sign(x):8*Math.sign(y));
-  if(adjacent(p.i,next))void move(p.i,next);
+  const next=hammer?hammerTarget(e):p.i+(Math.abs(x)>Math.abs(y)?Math.sign(x):8*Math.sign(y));
+  if(questPair((stage||game).board,p.i,next))void move(p.i,next);
  }
  function motion(i){
   if(stage?.pair?.includes(i)){
-   const [a,b]=stage.pair,step=i===a?b-a:a-b;
-   return {'--dx':step%8,'--dy':Math.trunc(step/8)};
+   const [a,b]=stage.pair,other=i===a?b:a;
+   return {'--dx':other%8-i%8,'--dy':(other>>3)-(i>>3)};
   }
   if(stage?.falls?.[i])return {'--fall':stage.falls[i]};
  }
@@ -137,7 +139,7 @@ export default function Quest(){
  onTop={()=>{show('top');void leaderboard()}} onClose={()=>show('home')} onHelp={()=>show('guide')} onStart={start}
  note={screen==='result'?status||'Kỷ lục cá nhân: '+fmt(ranking.best??game.score):busy?'Đang chuẩn bị…':''}>
  {screen==='play'&&<div className="q-grid" onPointerCancel={()=>touch.current=null}>
- {(stage||game).board.map((v,i)=><button key={i} disabled={!active} aria-label={names[v]+' '+(i+1)} aria-pressed={selected===i}
+ {(stage||game).board.map((v,i)=><button key={i} data-cell={i} disabled={!active} aria-label={names[v]+' '+(i+1)} aria-pressed={selected===i}
  className={'q'+v+(stage?.returning?' qs-return':'')+(hint.includes(i)?' lit':'')+(stage?.removed?.has(i)&&!stage.falls?' pop':'')}
  onPointerDown={e=>{if(!e.isPrimary)return;skip.current=false;touch.current={id:e.pointerId,x:e.clientX,y:e.clientY,i};e.currentTarget.setPointerCapture(e.pointerId)}} onPointerMove={swipe} onPointerUp={swipe}
  onClick={e=>{if(!skip.current||!e.detail)void move(selected,i)}}>

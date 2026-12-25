@@ -214,7 +214,7 @@
 /* Ghép Lộc Đón Xuân */
 .qs{box-shadow:0 0 0 2px #fff1b6,0 0 0 5px #df952a,0 12px 44px #36000c99;width:min(97vw,49.8svh,460px)}
 .qs-home,.qs-top{background-size:100% 100%}
-.qs-brand{width:22%;left:39%;top:10.95%;z-index:1;filter:drop-shadow(0 1px 1px #092254)}
+.qs-brand{width:16%;left:42%;top:10.95%;z-index:1;filter:drop-shadow(0 1px 1px #092254)}
 .qs-title{width:84%;left:8%;top:9%}
 .qs-hero{height:38%;width:auto;left:50%;translate:-50% 0;bottom:19%;filter:drop-shadow(0 1cqw 1cqw #6e170866)}
 .qs .qs-start{z-index:2;top:76.8%;width:72%;left:14%;height:9.8%;font-size:7cqw}
@@ -246,7 +246,7 @@
 .qs-panel{inset:35% 4% 24%;background:url(/quest/tet/panel.webp) center/100% 100%}
 .qs-panel>*{position:absolute;width:100%;left:0;font-size:5cqw;color:#16264b}
 .qs-panel strong{top:7%;color:#fff8cd;font-size:8cqw;text-shadow:0 3px #81000b}
-.qs-panel span{top:32%}.qs-panel span:last-child{top:62%}
+.qs-panel span{top:32%}.qs-panel span:last-child{top:62%;font-size:4.2cqw}
 .qs .qs-final{inset:52% 8% 41%;font-size:10cqw;color:#9d0617}
 .qs .qs-position{inset:64.5% 20% 30%;color:#9d0617;font-size:7cqw}
 .qs-result .qs-task{top:71%;background:transparent;border:none;color:#842012}

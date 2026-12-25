@@ -111,3 +111,15 @@ for(const [i,name] of ['row','column','color','area'].entries()){
  board[0]=6+i;
  assert.equal(questMove(board,42,0,1).stages[0].blast,name);
 }
+
+{
+ const {board}=createBoard(42);
+ assert.equal(questMove(board,42,0,63),null);
+ board[0]=11;
+ for(const target of [7,42,63]){
+  const hit=questMove(board,42,0,target).stages[0];
+  assert.equal(hit.blast,'hammer');
+  assert.deepEqual(hit.removed,new Set(board.flatMap((v,i)=>i===0||v===board[target]?[i]:[])));
+ }
+ for(const target of [0,-1,64,1.5,'3'])assert.equal(questMove(board,42,0,target),null);
+}

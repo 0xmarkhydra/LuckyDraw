@@ -27,7 +27,7 @@ const items=[6,8,9,11,10];
 const effects=['book-blue','book-blue','book-red','book-gold','snow','hammer'];
 const blasts={row:[6,'Quét ngang'],column:[7,'Quét dọc'],color:[8,'Xóa cùng loại'],area:[9,'Nổ vùng 3 × 3'],hammer:[11,'Búa Archi · Phá cùng loại'],reka:[10,'Reka · Nổ toàn bàn']};
 const titles=['Sách xanh','Sách xanh','Sách đỏ','Sách vàng','Cú tuyết Reka','Búa Archi'];
-const tips=['Ghép 4 ô thẳng hàng. Sách ↔ xóa một hàng, ↕ xóa một cột.','Ghép 4 ô dọc. Đổi sách ↕ để xóa cả cột.','Ghép 5 ô thẳng hàng. Đổi sách với hình muốn xóa trên toàn bàn.','Ghép 5 ô hình L hoặc dấu +. Đổi sách để xóa vùng 3 × 3.','Ghép 5 ô chữ T hoặc từ 6 ô cùng loại nối cạnh có một hàng 3. Đổi cú để nổ toàn bàn và cộng thêm 30 điểm.','Một lần đổi tạo hai nhóm 3 + 3, 3 + 4 hoặc 4 + 4 sẽ nhận búa. Đổi búa với ô liền kề để phá mọi ô cùng loại.'];
+const tips=['Ghép 4 ô thẳng hàng. Sách ↔ xóa một hàng, ↕ xóa một cột.','Ghép 4 ô dọc. Đổi sách ↕ để xóa cả cột.','Ghép 5 ô thẳng hàng. Đổi sách với hình muốn xóa trên toàn bàn.','Ghép 5 ô hình L hoặc dấu +. Đổi sách để xóa vùng 3 × 3.','Ghép 5 ô chữ T hoặc từ 6 ô cùng loại nối cạnh có một hàng 3. Đổi cú để nổ toàn bàn và cộng thêm 30 điểm.','Một lần đổi tạo hai nhóm 3 + 3, 3 + 4 hoặc 4 + 4 sẽ nhận búa. Kéo búa đến ô bất kỳ hoặc chạm búa rồi chạm ô đích để xóa tất cả hình cùng loại.'];
 export function QuestRules({limit=5,daily=true,demo=false,endsAt,resultsDate,duration=90}){
  const end=Date.parse(endsAt);
  const vnTime=(ms,seconds=false)=>new Date(ms).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit',second:seconds?'2-digit':undefined,day:'2-digit',month:'2-digit',year:'numeric',hourCycle:'h23'});
@@ -36,7 +36,7 @@ export function QuestRules({limit=5,daily=true,demo=false,endsAt,resultsDate,dur
  <h3>Hướng dẫn chơi</h3>
  <p>Vuốt hoặc chạm lần lượt hai ô cạnh nhau để đổi chỗ. Ghép ít nhất 3 hình giống nhau theo hàng ngang hoặc dọc để ghi điểm.</p>
  <h3>Tạo và dùng vật phẩm</h3>
- <p>Đổi vật phẩm với ô bên cạnh để kích hoạt. Chạm biểu tượng dưới bàn chơi để xem lại cách dùng.</p>
+ <p>Đổi sách hoặc cú với ô bên cạnh để kích hoạt. Riêng búa có thể chọn bất kỳ ô nào. Chạm biểu tượng dưới bàn chơi để xem lại cách dùng.</p>
  {items.map(v=><div className="qs-recipe" key={v}><img src={'/quest/'+effects[v-6]+'.webp'} alt=""/><p><strong>{titles[v-6]}</strong> · {tips[v-6]}</p></div>)}
  <h3>1. Đối tượng tham gia</h3>
  <p>Tất cả người chơi yêu thích các trò chơi trí tuệ và muốn thử sức cùng Archimedes Books đều có thể tham gia.</p>
@@ -54,6 +54,10 @@ export function QuestRules({limit=5,daily=true,demo=false,endsAt,resultsDate,dur
  <p>Mỗi số điện thoại tương ứng với một tài khoản tham gia trò chơi. Người chơi cần cung cấp số điện thoại chính xác để hệ thống ghi nhận kết quả. Mọi kết quả được ghi nhận trên hệ thống là căn cứ xác định thành tích và thứ hạng của người chơi.</p>
  <p>Chúc bạn có những phút giây vui chơi thú vị và chinh phục được những thành tích ấn tượng cùng Archimedes Books!</p>
  </div>
+}
+export function hammerTarget(e){
+ const cell=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-cell]');
+ return cell&&e.currentTarget.closest('.qs')?.contains(cell)?Number(cell.dataset.cell):-1;
 }
 export function QuestTile({value}){
  const item=value>7?value-1:value===7?6:value;
@@ -126,7 +130,7 @@ export default function QuestScene({mission,selected,board,best,total,more,statu
  </>}
  {!pick&&screen==='result'&&<>
  <img className="qs-winner" src="/quest/tet/star.webp?v=2" alt="Reka"/>
- <div className="qs-panel"><strong>Tuyệt vời!</strong><span>Điểm số</span><span>Xếp hạng</span></div>
+ <div className="qs-panel"><strong>Tuyệt vời!</strong><span>Điểm ván này</span><span>{best!=null?'Hạng theo kỷ lục '+fmt(best)+' điểm':'Hạng theo kỷ lục'}</span></div>
  <div className="qs-final"><ScoreCounter value={score} from={0}/></div><strong aria-label={rank?'Hạng '+rank:'Chưa xếp hạng'} className="qs-position">{rank?'#'+fmt(rank):'—'}</strong>
  <button className="qs-replay" onClick={canReplay?()=>choose(true):onStart} disabled={disabled}><RotateCw/>{label||'Chơi lại'}</button>
  <button className="qs-view" onClick={onTop}><Trophy/>Bảng xếp hạng</button>

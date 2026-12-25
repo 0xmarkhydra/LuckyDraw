@@ -19,7 +19,7 @@ Bốn miền dùng chung luật và bảng điểm. Khám Phá: 8 nước hợp 
 | 5 thẳng | 100 điểm, sách đỏ | Xóa loại hình thường được chọn |
 | L hoặc dấu cộng 5 ô | 120 điểm, sách vàng | Nổ vùng 3 × 3, giới hạn trong bàn |
 | T 5 ô, cả 4 hướng, hoặc cụm từ 6 ô cùng loại nối cạnh có hàng ghép hợp lệ | 120 điểm, cú Reka | Nổ cả 64 ô, rơi bàn mới, không kết thúc lượt |
-| Hai nhóm riêng 3+3, 3+4 hoặc 4+4 trong cùng nước đổi | 60, 90 hoặc 120 điểm, một búa Archi | Phá tất cả ô cùng loại với ô đích |
+| Hai nhóm riêng 3+3, 3+4 hoặc 4+4 trong cùng nước đổi | 60, 90 hoặc 120 điểm, một búa Archi | Kéo búa hoặc chạm búa rồi chọn ô bất kỳ để phá tất cả ô cùng loại với ô đích |
 
 Hai nhóm riêng ưu tiên búa, không cộng số ô để tặng cú. Hai đợt rơi liên tiếp không tạo búa. Nước dùng vật phẩm không tạo vật phẩm mới tính 10 điểm/ô xóa, mỗi ô chỉ tính một lần. Reka cộng 30 điểm mỗi cú kích hoạt. Ví dụ: một cú đơn lẻ 640 + 30 = 670 trước combo; búa và 9 ô đích = 100. Vật phẩm đặc biệt trúng đòn có thể kích hoạt tiếp. Đợt rơi thứ 2, 3, 4 trở đi thưởng lần lượt 20, 40, 60 điểm mỗi đợt.
 
