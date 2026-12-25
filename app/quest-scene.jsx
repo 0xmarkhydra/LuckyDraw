@@ -95,9 +95,19 @@ export default function QuestScene({mission,selected,board,best,total,more,statu
  {pick&&<>
  {homeButton}
  <h1>Chọn miền</h1>
- <div className="qs-cards">{realms.map(({name},i)=><button key={name} disabled={disabled} onClick={()=>{mission.choose(i);onStart()}}>
- <img src={'/quest/tet/card'+i+'.webp'} alt=""/><span>Miền {name}</span><b>(Cấp độ {i+1})</b></button>)}</div>
- <p>{duration} giây · Cùng cách tính điểm, chung bảng hạng</p>
+ <div className="qs-cards">{realms.map(({name,guide,delay},i)=><div key={name}><button className="qs-land" disabled={disabled} onClick={()=>{mission.choose(i);onStart()}}>
+ <img src={'/quest/tet/card'+i+'.webp'} alt=""/><span>Miền {name}</span><b>(Cấp độ {i+1})</b></button>
+ <button className="qs-info" aria-label={'Thông tin miền '+name} aria-haspopup="dialog" onClick={e=>e.currentTarget.nextElementSibling.showModal()}>i</button>
+ <dialog className="qs-detail" aria-label={'Miền '+name} onClick={e=>{if(e.target===e.currentTarget)e.currentTarget.close()}}>
+ <article>
+ <small>Cấp độ {i+1}</small>
+ <h2>Miền {name}</h2>
+ <div>{guide}</div>
+ <footer>{delay?'Gợi ý sau '+(delay/1000).toLocaleString('vi-VN')+' giây nếu chưa đi.':'Không có gợi ý nước đi.'}</footer>
+ <form method="dialog"><button>Quay lại chọn miền</button></form>
+ </article>
+ </dialog></div>)}</div>
+ <p>{duration} giây · Cùng cách tính điểm, chung bảng xếp hạng</p>
  <button className="qs-rules" onClick={onHelp}>Hướng dẫn chơi</button>
  </>}
  {screen==='home'&&!pick&&<>
