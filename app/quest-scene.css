@@ -2,7 +2,7 @@
 .qs{width:min(100vw,51svh,460px);max-width:100%;aspect-ratio:352/691;position:relative;container-type:inline-size;background-size:100% 100%;border-radius:8% / 4%;overflow:hidden;box-shadow:0 0 0 3px #fff9,0 12px 48px #07163980;text-align:center;font-weight:800}
 .qs-home{background:url(/quest/tet/home.webp) center/cover}
 .qs-hero{z-index:1;pointer-events:none}.qs-play{background-color:#990815}.qs-result{background-image:url(/quest/tet/result.webp)}.qs-top{background:url(/quest/tet/result.webp) center/cover}
-.qs-top h1{display:flex;align-items:center;justify-content:center;gap:2cqw;inset:3% 16% auto;margin:0;font-size:6cqw;color:white;text-shadow:0 2px 3px #092967}
+.qs-top h1{display:flex;align-items:center;justify-content:center;gap:2cqw;inset:1.4% 16% auto;margin:0;height:11cqw;font-size:5.6cqw;color:#fff9df;text-shadow:0 2px 2px #63000c;background:linear-gradient(#ce2029,#850616);border:2px solid #ffdf86;border-radius:6cqw;box-shadow:inset 0 0 0 1px #ffac49,0 3px 5px #60000a99}
 .qs-top h1 svg{color:#ffdc60}
 .qs>*,.qs .qs-tools button{position:absolute}
 .qs button{min-height:0;border:0;padding:0;margin:0;background:transparent;box-shadow:none;color:inherit;cursor:pointer;font:inherit;transform:none;display:flex;align-items:center;justify-content:center;gap:1.5cqw;touch-action:manipulation}
@@ -23,7 +23,7 @@
 .qs-tools b{position:absolute;right:0;bottom:0;background:linear-gradient(#ff9286,#eb2231);border:1px solid #ffcab2;box-shadow:0 2px 3px #5b171790;border-radius:50%;color:white;font-size:4cqw;width:7.6cqw;line-height:7.2cqw}
 .qs button.qs-tip{left:6%;width:88%;background:#fff8e7;color:#153878;border-radius:3cqw;z-index:6}
 .qs-final,.qs-position{display:grid;align-items:center;font-weight:900;line-height:1;color:#16499e;text-shadow:0 1px white}
-.qs-record{inset:9% 15% 62%;display:grid;justify-items:center;color:#821115;isolation:isolate}
+.qs-record{inset:9% 15% 62%;display:grid;grid-template-rows:59% 1fr;justify-items:center;color:#821115;isolation:isolate}
 .qs-record svg{position:absolute;width:88%;height:100%;filter:drop-shadow(0 1cqw #cb5500) drop-shadow(0 0 3cqw #ffb31a);z-index:-1}
 .qs-record strong{align-self:end;font-size:7cqw;line-height:1.15}
 .qs-record strong small{display:block;font-size:3.4cqw}
@@ -233,10 +233,10 @@
 .qs .qs-rules{bottom:6.7%;width:54%;left:23%;font-size:4.2cqw}
 .qs .qs-back{top:2%;left:4%}
 .qs .qs-reader-owl{width:22%;left:1%;top:6%;height:15%}
-.qs-play :is(.qs-points,.qs-clock){height:10%;width:37%;top:10%;padding:4cqw 0 0 6cqw;color:#961112;background:transparent url(/quest/tet/score.webp) center/100% 100%;text-shadow:none;box-shadow:none;font-size:6.2cqw}
-.qs-play .qs-points{left:23%}
+.qs-play :is(.qs-points,.qs-clock){height:13cqw;width:38%;top:12%;padding:3.6cqw 0 0 7cqw;line-height:1;color:#961112;background:transparent url(/quest/tet/score.webp) center/contain no-repeat;text-shadow:none;box-shadow:none;font-size:5.2cqw}
+.qs-play .qs-points{left:22%}
 .qs-play .qs-clock{left:61%;background-image:url(/quest/tet/clock.webp)}
-.qs-play :is(.qs-points,.qs-clock):before{top:17%;left:3cqw;color:#142b58;font-size:3.6cqw}
+.qs-play :is(.qs-points,.qs-clock):before{top:15%;left:3.5cqw;color:#142b58;font-size:3.2cqw}
 .qs-play .qs-urgent{color:#d90000}
 .qs-play .qs-time{box-shadow:0 0 0 3px #7c1313,0 0 0 5px #ffd77d}
 .qs-play .qs-task,.qs .qs-realm,.qs-result .qs-task{background:#79091a;border:1px solid #ffd57d;color:#fff8db}
