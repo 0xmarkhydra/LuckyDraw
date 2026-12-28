@@ -301,7 +301,7 @@
 @keyframes qs-gold{to{scale:1.04}}
 
 /* Tet tile palette: pencil red, lamp gold. */
-.qs :is(.q-grid button span,.match-piece):has(.item1){background:linear-gradient(145deg,#ff8f8f,#b5122a 72%)!important;border:1px solid #ffd66b;box-shadow:inset 0 1px #fff4b0,0 2px 4px #6f001066}
-.qs :is(.q-grid button span,.match-piece):has(.item1) img{filter:hue-rotate(330deg) saturate(1.8) brightness(1.06)}
-.qs :is(.q-grid button span,.match-piece):has(.item2){background:linear-gradient(145deg,#fff4a1,#e69a13 72%)!important;border:1px solid #fff1a3;box-shadow:inset 0 1px #fffde1,0 2px 4px #7e380066}
-.qs :is(.q-grid button span,.match-piece):has(.item2) img{filter:saturate(1.35) brightness(1.08) drop-shadow(0 0 3px #fff176)}
+.qs :is(.q-grid button span,.match-piece):has(.item1){background:linear-gradient(145deg,#fff5dc,#ffd18d 72%)!important;border:1px solid #ffd66b;box-shadow:inset 0 1px #fff4b0,0 2px 4px #6f001066}
+.qs :is(.q-grid button span,.match-piece):has(.item1) img{filter:hue-rotate(300deg) saturate(3) brightness(1.12) drop-shadow(0 0 3px #c00022)}
+.qs :is(.q-grid button span,.match-piece):has(.item2){background:linear-gradient(145deg,#fffbe0,#f0b51c 72%)!important;border:1px solid #fff1a3;box-shadow:inset 0 1px #fffde1,0 2px 4px #7e380066}
+.qs :is(.q-grid button span,.match-piece):has(.item2) img{filter:hue-rotate(8deg) saturate(2.2) brightness(1.15) drop-shadow(0 0 4px #ffd21f)}
