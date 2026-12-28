@@ -2,6 +2,7 @@ import {cache} from 'react';
 import {notFound} from 'next/navigation';
 import MatchGame from '../../match-game';
 import Home from '../../game-client';
+import Live from '../../live/stage';
 import {db} from '../../../lib/db';
 import {siteOrigin,campaignSeo,gameMetadata,gameJsonLd} from '../../../lib/campaign-seo';
 export const dynamic='force-dynamic';
@@ -20,6 +21,7 @@ export async function generateMetadata({params}){
 export default async function CampaignPage({params}){
  const {slug}=await params,cfg=await getCampaign(slug);if(!cfg)notFound();
  const schema=<script type="application/ld+json" dangerouslySetInnerHTML={{__html:gameJsonLd(campaignSeo(cfg,siteOrigin()))}}/>;
+ if(cfg.game_type==='lottery'){const {id,max_total_plays,...settings}=cfg;return <>{schema}<Live key={slug} watch={slug} title={settings.title}/></>;}
  if(cfg.game_type==='match3'){const {id,max_total_plays,...settings}=cfg;return <>{schema}<MatchGame key={slug} slug={slug} initial={settings}/></>;}
  const {data:prizes,error}=await db().from('prizes').select('id,name').eq('campaign_id',cfg.id).order('id');if(error)throw Error('Không tải được phần thưởng');
  const {id,max_total_plays,...settings}=cfg;

@@ -14,7 +14,8 @@
     "test:signup-origin": "node scripts/test-signup-origin.mjs",
     "test:odds": "node --test scripts/test-odds.mjs",
     "test:match3": "node --test scripts/test-match3.mjs",
-    "test:match-settings": "node --test scripts/test-match-settings.mjs"
+    "test:match-settings": "node --test scripts/test-match-settings.mjs",
+    "test:lucky-draw": "node --test scripts/test-lucky-draw.mjs"
   },
   "keywords": [],
   "author": "",

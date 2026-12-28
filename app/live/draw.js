@@ -63,3 +63,59 @@ export function pick(pool){
  do {n=crypto.getRandomValues(new Uint32Array(1))[0]}while(n>=limit);
  return pool[n%pool.length];
 }
+
+export const defaults={mode:'range',start:'001',end:'099',prefix:'',list:'A B C',people:[],title:'Hái Lộc Đầu Xuân',prize:'Giải nhất',manual:false};
+export function available({config,wins,session}){
+ const used=new Set(wins.filter(w=>w.session===session).map(w=>w.code));
+ return entries(config).filter(r=>!used.has(r.code));
+}
+export function configure(input){
+ const c={...defaults};
+ for(const k of ['title','prize','mode','start','end','prefix','list']){
+  if(typeof input?.[k]!=='string'||input[k].length>(k==='list'?900000:120))throw Error('Kiểm tra thông tin chương trình.');
+  c[k]=input[k].trim();
+ }
+ if(!c.title||!c.prize||!['range','list','person'].includes(c.mode))throw Error('Điền tên chương trình và giải.');
+ c.manual=input.manual===true;
+ if(c.mode==='person'){
+  if(!Array.isArray(input.people)||input.people.length>50000)throw Error('Kiểm tra danh sách cá nhân.');
+  c.people=validate(input.people.map(row=>{
+   const person={};
+   for(const k of ['name','unit','dept','code']){
+    if(typeof row?.[k]!=='string'||!row[k].trim()||row[k].length>160)throw Error('Kiểm tra 4 cột trong danh sách.');
+    person[k]=row[k].trim();
+   }
+   return person;
+  }));
+ }
+ entries(c);
+ return c;
+}
+export function transition(state,action,input){
+ const {config,session,wins,pending,open}=state;
+ if(!pending){
+  if(action==='save')return {...state,config:configure(input),result:null};
+  if(action==='reset')return {...state,session:session+1,result:null};
+  if(action==='publish'||action==='pause')return {...state,active:action==='publish'};
+  if(action==='start'&&state.active){
+   const pool=available(state);
+   if(!pool.length)throw Error('Đã quay hết mã.');
+   const next=pick(pool);
+   return {...state,pending:next,open:next.code.length,result:null};
+  }
+ }else if(action==='stop'&&open){
+  return {...state,open:config.manual?open-1:0};
+ }else if(action==='cancel')return {...state,open:0,pending:null};
+ else if(action==='confirm'&&!open){
+  const result={...pending,session,prize:config.prize,title:config.title,at:new Date().toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})};
+  return {...state,pending:null,result,wins:[result,...wins]};
+ }
+ throw Error('Lượt quay đã thay đổi. Kiểm tra lại.');
+}
+export function audience(state){
+ const {config,session,open,pending,result,wins}=state;
+ return {prize:config.prize,session,count:available(state).length,mode:config.mode,
+  width:pending?.code.length||result?.code.length||entries(config)[0].code.length,
+  open:pending?open||pending.code.length:0,suffix:open?pending.code.slice(open):'',
+  result:result?.code||'',history:wins.filter(w=>w.session===session).map(({code,prize})=>({code,prize}))};
+}
