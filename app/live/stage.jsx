@@ -38,7 +38,7 @@ export default function Live({host,token,back,watch,title}){
  const {config,session,wins,pending,result,active}=data;
  const [draft,setDraft]=useState(config),[ready,setReady]=useState(false),[error,setError]=useState('');
  const [loading,setLoading]=useState(false),[image,setImage]=useState(null),[song,setSong]=useState(null);
- const [feed,setFeed]=useState(null),[ticket,setTicket]=useState(''),[copied,setCopied]=useState(false);
+ const [feed,setFeed]=useState(null),[copied,setCopied]=useState(false);
  const settings=useRef(),history=useRef(),share=useRef(),audio=useRef(),version=useRef(null);
  const bg=useMedia(image),music=useMedia(song);
  const api='/api/lottery?campaign='+encodeURIComponent(watch||host?.slug||'');
@@ -115,7 +115,6 @@ export default function Live({host,token,back,watch,title}){
  function apply(e){e.preventDefault();act('save')}
  const field=(name,label)=><label>{label}<input maxLength={120} value={draft[name]} onChange={e=>setDraft({...draft,[name]:e.target.value})}/></label>;
  const url=host&&ready?location.origin+'/c/'+host.slug:'';
- const mine=feed?.history?.find(w=>w.code===ticket);
  const prize=watch?feed?.prize:config.prize;
  const heading=watch?feed?.title||title:config.title;
  return <main className={'lotto'+(bg?' custom':'')} style={bg?{backgroundImage:'linear-gradient(#48051966,#48051988),url('+bg+')'}:{}}>
@@ -135,10 +134,7 @@ export default function Live({host,token,back,watch,title}){
    <div className="announcement" role="status">
     {open?(watch?'Đang quay…':config.manual?'Còn '+open+' ô · Dừng từ phải sang trái':'Đang quay…'):winner?<><strong>{winner.name||'Mã '+winner.code}</strong>{winner.name&&<p>{winner.unit} · {winner.dept}</p>}</>:watch&&!feed?.active?'Chờ ban tổ chức mở phiên':host&&!active?'Bản nháp · Chỉ bạn xem được':null}
    </div>
-   {watch?feed?.active&&<div className="follow">
-    <input aria-label="Mã của bạn" maxLength={16} placeholder="Nhập mã để theo dõi" value={ticket} onChange={e=>setTicket(e.target.value.trim())}/>
-    <p role="status">{mine?'Bạn đã trúng '+mine.prize+'!':ticket?'Mã '+ticket+' chưa có trong kết quả':count?'Kết quả tự cập nhật':'Đã quay hết mã'}</p>
-   </div>:pending&&!open?<div className="decision">
+   {watch?feed?.active?<div className="audience-note">Kết quả sẽ tự cập nhật khi ban tổ chức quay</div>:null:pending&&!open?<div className="decision">
     <button disabled={loading} onClick={()=>act('cancel')}>Hủy lượt</button>
     <button className="go" disabled={loading} onClick={()=>act('confirm')}><Check/>Xác nhận</button>
    </div>:<button className="go" disabled={!ready||loading||(active&&!count)} onClick={()=>{
@@ -177,7 +173,7 @@ export default function Live({host,token,back,watch,title}){
   <dialog ref={share} aria-label="Chia sẻ chiến dịch">
    <button className="dismiss" aria-label="Đóng" onClick={()=>share.current.close()}><X/></button>
    <h3>Chia sẻ phiên quay</h3>
-   <p>{active?'Người tham gia nhập mã để theo dõi kết quả.':'Mở phiên quay để người tham gia xem kết quả.'}</p>
+   <p>{active?'Màn hình khán giả sẽ tự cập nhật theo từng lượt quay.':'Mở phiên quay để người xem theo dõi kết quả.'}</p>
    <input readOnly aria-label="Liên kết" onFocus={e=>e.target.select()} value={url}/>
    <button onClick={async()=>{try{await navigator.clipboard.writeText(url);setCopied(true)}catch{share.current.querySelector('input').select()}}}>{copied?'Đã sao chép':'Sao chép đường dẫn'}</button>
    <a href={url} target="_blank" rel="noreferrer">Xem trang người chơi</a>
