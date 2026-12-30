@@ -58,19 +58,17 @@
 .lotto button:disabled{opacity:.65}
 .lotto .session-meta{font-size:14px;color:#fff1cc;margin-top:25px;text-shadow:0 1px 4px #690213}
 .lotto .session-meta i{width:4px;height:4px;transform:rotate(45deg);background:var(--gold)}
-.lotto .follow{width:min(92%,340px)}
-.lotto .follow input{text-align:center;border-radius:50px;background:#fff9e8}
-.lotto .follow p,.lotto audio{margin-top:12px;max-width:100%}
+.lotto audio{margin-top:12px;max-width:100%}
 .lotto dialog{width:min(490px,95vw);border:none;border-radius:24px;color:#461620;background:#fffcf6;padding:24px;text-align:left;max-height:92dvh;box-shadow:0 30px 80px #52000880}
 .lotto dialog::backdrop{background:#38000a99;backdrop-filter:blur(6px)}
 .lotto dialog h3{font-size:23px;margin:0 38px 18px 0}
-.lotto dialog form,.lotto .bounds{display:grid;gap:12px}
+.lotto .bounds{display:grid;gap:12px}
 .lotto .bounds{grid-template-columns:repeat(3,minmax(0,1fr))}
 .lotto dialog :is(input,select,textarea){border-color:#e5d4c5;min-height:44px;padding:9px 11px}
 .lotto dialog p,.lotto article small{font-size:14px;color:#79585a}
 .lotto dialog [role=alert]{color:#9d0c1d}
 .lotto dialog .dismiss{position:absolute;right:14px;top:14px;width:44px;margin:0;padding:0}
-.lotto dialog>button,.lotto details button,.lotto dialog a{color:var(--ink);background:#faebde;margin:10px 0 0;width:100%;text-align:center;display:grid;place-items:center;min-height:44px;border-radius:10px}
+.lotto dialog>button,.lotto details button,.lotto dialog>a{color:var(--ink);background:#faebde;margin:10px 0 0;width:100%;text-align:center;display:grid;place-items:center;min-height:44px;border-radius:10px}
 .lotto details,.lotto article{border-top:1px solid #eadbcc;margin-top:16px;padding-top:14px}
 .lotto details label{margin-top:12px}
 .lotto summary{cursor:pointer;font-weight:650}
@@ -100,3 +98,39 @@
  .lotto .session-meta{margin-top:10px}
 }
 .lotto .audience-note{margin-top:12px;color:#fff3c8;font-size:14px;text-shadow:0 2px 5px #60000e}
+.lotto .setup-panel{width:min(540px,94vw);margin:auto auto 5vh;padding:clamp(16px,4vw,30px);background:#fffcf6;border:2px solid #f5cc84;border-radius:24px;color:#43191d;text-align:left;box-shadow:0 16px 56px #50000b66}
+.lotto .setup-panel>small{color:#935326;font-weight:700}
+.lotto .setup-panel h1{font-size:30px;color:#881324;text-shadow:none;margin:4px 0 18px}
+.lotto .draw-form{display:grid;grid-template-columns:100%;gap:14px;line-height:1.4}
+.draw-form ol{display:flex;list-style:none;padding:0;margin:0;color:#765f57;font-size:clamp(12px,3vw,14px);font-weight:650;text-align:center}
+.draw-form li{flex:1;border-bottom:3px solid #efded0;padding-bottom:9px}
+.draw-form li[aria-current]{color:#a01423;border-color:currentColor}
+.lotto .draw-form h3{font-size:19px;margin:0}
+.draw-form .sources{display:grid;gap:7px}
+.lotto .sources button{background:white;color:#52272b;text-align:left;border:1px solid #e4d5c5;justify-content:space-between;padding:9px 13px}
+.lotto .sources button[aria-pressed=true]{background:#fff1da;color:#921526;border-color:#b52628}
+.sources small{display:block;font-weight:400;color:#725352;font-size:13px}
+.draw-form p,.lotto .draw-form p{color:#73524a;font-size:14px}
+.draw-form .sample{background:#faeddc;border-radius:10px;padding:12px}
+.lotto .draw-form [role=alert]{color:#ac1327}
+.lotto .draw-form .bounds{align-items:end;grid-template-columns:1fr 1fr 1.6fr}
+.draw-form :is(input,label,select){min-width:0;max-width:100%}
+.draw-form details{margin:0}
+.draw-actions{display:flex;gap:8px}
+.draw-actions button:last-child{flex:1}
+.draw-actions button:first-child:not(:only-child){background:#faebde;color:var(--ink)}
+.lotto .share-help{margin-bottom:14px}
+.lotto dialog.share>button.copy{background:var(--primary);color:white}
+.lotto .demo{margin-top:16px;background:#620013cf;padding:10px 16px;border-radius:18px;font-size:14px}
+.lotto .demo a{color:#ffe594;font-weight:700;text-decoration:underline}
+@media(max-width:700px){
+ .lotto nav button:has(span){padding-inline:10px;gap:5px}
+ .lotto nav button span{display:inline;font-size:13px}
+ .lotto nav button[aria-label="Lịch sử"] span{display:none}
+ .lotto header{padding:10px;gap:4px}
+ .lotto nav{gap:4px}
+ .lotto header a{padding-inline:8px}
+ .lotto dialog{padding:16px}
+ .lotto .draw-form{gap:11px}
+}
+@media(max-width:370px){.lotto nav button[aria-label="Toàn màn hình"]{display:none}}

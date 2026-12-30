@@ -36,7 +36,9 @@ export default function Live({host,token,back,watch,title}){
   ...host?.lottery_state,active:host?host.active:!watch,revision:host?.revision
  }));
  const {config,session,wins,pending,result,active}=data;
- const [draft,setDraft]=useState(config),[ready,setReady]=useState(false),[error,setError]=useState('');
+ const [draft,setDraft]=useState(()=>config.mode==='list'?config:{...config,list:''}),[ready,setReady]=useState(false),[error,setError]=useState('');
+ const [step,setStep]=useState(host?.lottery_state?3:1);
+ const setup=host&&!active;
  const [loading,setLoading]=useState(false),[image,setImage]=useState(null),[song,setSong]=useState(null);
  const [feed,setFeed]=useState(null),[copied,setCopied]=useState(false);
  const settings=useRef(),history=useRef(),share=useRef(),audio=useRef(),version=useRef(null);
@@ -69,7 +71,7 @@ export default function Live({host,token,back,watch,title}){
      setData({...saved,config,open:saved.open||0,active:true});
     }
    }catch{setError('Không đọc được dữ liệu cũ. Kiểm tra bộ nhớ trình duyệt.');return}
-  }else if(!host.lottery_state)settings.current.showModal();
+  }
   setReady(true);
  },[watch,api]);
  const pool=useMemo(()=>available(data),[data]);
@@ -97,8 +99,9 @@ export default function Live({host,token,back,watch,title}){
     localStorage.setItem(storageKey,raw);version.current=raw;
    }
    setData(next);
-   if(action==='save'||action==='reset')settings.current.close();
-   if(action==='publish')share.current.showModal();
+   if(action==='save'||action==='pause')setStep(3);
+   if(settings.current?.open)settings.current.close();
+   if(action==='publish'){setCopied(false);share.current.showModal()}
    if(action==='confirm')celebrate();
   }catch(e){setError(e.message||'Không lưu được phiên quay.')}
   finally{setLoading(false)}
@@ -112,71 +115,116 @@ export default function Live({host,token,back,watch,title}){
   }catch(e){setError(e.message);setDraft(d=>({...d,people:[]}))}
   finally{setLoading(false)}
  }
- function apply(e){e.preventDefault();act('save')}
+ const preview=useMemo(()=>{
+  if(watch||step!==1)return {};
+  try{
+   if(draft.mode==='list'&&!draft.list.trim())return {issue:'Nhập ít nhất một mã.'};
+   const rows=available({...data,config:draft});
+   if(!rows.length)return {issue:draft.mode==='person'&&!draft.people.length?'Chọn tệp để tải danh sách.':'Không còn mã chưa trúng trong phiên này.'};
+   return {rows};
+  }catch(e){return {issue:e.message}}
+ },[draft,data,step,watch]);
+ function edit(){
+  setDraft({...config,list:config.mode==='list'?config.list:''});setError('');setStep(1);
+  if(!setup)settings.current.showModal();
+ }
  const field=(name,label)=><label>{label}<input maxLength={120} value={draft[name]} onChange={e=>setDraft({...draft,[name]:e.target.value})}/></label>;
  const url=host&&ready?location.origin+'/c/'+host.slug:'';
  const prize=watch?feed?.prize:config.prize;
  const heading=watch?feed?.title||title:config.title;
+ const form=!watch&&<form className="draw-form" onSubmit={e=>{
+  e.preventDefault();
+  if(loading||!ready)return;
+  setError('');
+  if(step===1){if(preview.rows)setStep(2)}
+  else act(step===2?'save':'publish')
+ }}>
+  <ol>{(setup?['Danh sách','Giải thưởng','Mở phiên']:['Danh sách','Giải thưởng']).map((label,i)=>
+   <li key={label} aria-current={step===i+1?'step':undefined}>{i+1}. {label}</li>)}</ol>
+  {step===1?<>
+   <h3>Bạn đã có mã dự thưởng chưa?</h3>
+   <div className="sources">{[['range','Chưa, tạo dãy số','001 đến 099, hoặc A001 đến A099'],['list','Có sẵn mã','Dán mã chữ hoặc số, ví dụ A, B, VIP01'],['person','Có danh sách người tham gia','Tải Excel hoặc CSV có họ tên và mã']].map(([mode,label,hint])=>
+    <button key={mode} type="button" disabled={loading} aria-pressed={draft.mode===mode} onClick={()=>{setError('');setDraft({...draft,mode})}}>
+     <span>{label}<small>{hint}</small></span>{draft.mode===mode&&<Check size={18}/>}
+    </button>)}</div>
+   {draft.mode==='range'?<div className="bounds">{field('start','Từ số')}{field('end','Đến số')}{field('prefix','Chữ đầu (nếu có)')}</div>:draft.mode==='list'?
+    <label>Mỗi mã một dòng hoặc cách nhau bằng dấu phẩy<textarea rows={3} value={draft.list} onChange={e=>setDraft({...draft,list:e.target.value})}/></label>:<>
+    <label>Danh sách (.xlsx hoặc .csv)<input type="file" disabled={loading} accept=".xlsx,.csv" onChange={e=>upload(e.target.files[0])}/></label>
+    <p><a download="mau.csv" href={'data:text/csv;charset=utf-8,'+encodeURIComponent('\uFEFFHọ và tên,Đơn vị,Phòng ban,Mã dự thưởng\r\nNguyễn An,Hà Nội,Kế toán,0001')}>Tải mẫu CSV</a> · Đặt cột mã ở dạng văn bản để giữ số 0 đầu.</p></>}
+   <p className="sample" role="status">{loading?'Đang đọc…':preview.issue||<><b>{preview.rows.length} mã có thể quay</b> · {preview.rows.slice(0,3).map(r=>r.code).join(', ')}{preview.rows.length>3?'…':''}</>}</p>
+  </>:step===2?<>
+   {field('title','Tên chương trình')}{field('prize','Tên giải sẽ quay')}
+   <label>Khi bấm Dừng<select value={draft.manual?'manual':'all'} onChange={e=>setDraft({...draft,manual:e.target.value==='manual'})}>
+    <option value="all">Dừng tất cả các ô trong một lần</option><option value="manual">Mỗi lần dừng một ô từ phải sang trái</option>
+   </select></label>
+   <p>Sau khi xác nhận, mã trúng sẽ được loại khỏi các lượt tiếp theo trong phiên.</p>
+   <details><summary>Nền và nhạc trên máy này</summary>
+    <label>Hình nền<input type="file" accept="image/*" onChange={e=>setImage(e.target.files[0])}/></label>
+    <label>Nhạc nền<input type="file" accept="audio/*" onChange={e=>setSong(e.target.files[0])}/></label>
+    <button type="button" onClick={e=>{setImage(null);setSong(null);e.currentTarget.closest('details').querySelectorAll('input').forEach(i=>i.value='')}}>Dùng nền mặc định, tắt nhạc</button>
+   </details>
+  </>:<>
+   <h3>{config.prize}</h3>
+   <p className="sample">{count} mã có thể quay · {config.manual?'Dừng từng ô':'Dừng một lần'}</p>
+   <p>Phát mã cho từng người trước khi quay. Khi mở phiên, bạn sẽ nhận được link để gửi khán giả. Link chỉ để xem, không dùng để đăng ký.</p>
+  </>}
+  {error&&<p role="alert">{error}</p>}
+  <div className="draw-actions">
+   {step>1&&<button type="button" disabled={loading} onClick={()=>{setError('');step===3?edit():setStep(1)}}>{step===3?'Chỉnh sửa':'Quay lại'}</button>}
+   <button key={step} disabled={!ready||loading||(step===1&&!preview.rows)}>{step===1?'Tiếp tục: Giải thưởng':step===2?'Lưu thiết lập':'Mở phiên & chia sẻ'}</button>
+  </div>
+ </form>;
  return <main className={'lotto'+(bg?' custom':'')} style={bg?{backgroundImage:'linear-gradient(#48051966,#48051988),url('+bg+')'}:{}}>
   <header>
    {host?<button aria-label="Chiến dịch" onClick={back}><ArrowLeft/></button>:<a href="/"><Ticket/>LuckyDraw</a>}
    <nav>
-    {host&&<button aria-label="Chia sẻ" onClick={()=>{setCopied(false);share.current.showModal()}}><Share2/></button>}
-    {!watch&&<button aria-label="Thiết lập" disabled={!ready||locked} onClick={()=>{setDraft(config);setError('');settings.current.showModal()}}><Settings2/><span>Thiết lập</span></button>}
+    {host&&active&&<button aria-label="Chia sẻ" onClick={()=>{setCopied(false);share.current.showModal()}}><Share2/><span>Chia sẻ</span></button>}
+    {!watch&&!setup&&<button aria-label="Thiết lập" disabled={!ready||locked} onClick={edit}><Settings2/><span>Thiết lập</span></button>}
     <button aria-label="Lịch sử" onClick={()=>history.current.showModal()}><History/><span>Lịch sử</span></button>
     <button aria-label="Toàn màn hình" onClick={()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()}><Maximize/></button>
    </nav>
   </header>
-  <section>
+  {setup?<div className="setup-panel">
+   <small>Lucky Draw · Phiên {session}</small>
+   <h1>{heading}</h1>
+   {form}
+  </div>:<section>
    <h1>{heading}</h1>
    <h2>{prize||(feed?'Chưa mở phiên':'Đang kết nối…')}</h2>
    <Reels target={target} open={open}/>
    <div className="announcement" role="status">
-    {open?(watch?'Đang quay…':config.manual?'Còn '+open+' ô · Dừng từ phải sang trái':'Đang quay…'):winner?<><strong>{winner.name||'Mã '+winner.code}</strong>{winner.name&&<p>{winner.unit} · {winner.dept}</p>}</>:watch&&!feed?.active?'Chờ ban tổ chức mở phiên':host&&!active?'Bản nháp · Chỉ bạn xem được':null}
+    {open?(watch?'Đang quay…':config.manual?'Còn '+open+' ô · Dừng từ phải sang trái':'Đang quay…'):winner?<><strong>{winner.name||'Mã '+winner.code}</strong>{winner.name&&<p>{winner.unit} · {winner.dept}</p>}</>:watch&&!feed?.active?'Chờ ban tổ chức mở phiên':null}
    </div>
    {watch?feed?.active?<div className="audience-note">Kết quả sẽ tự cập nhật khi ban tổ chức quay</div>:null:pending&&!open?<div className="decision">
     <button disabled={loading} onClick={()=>act('cancel')}>Hủy lượt</button>
     <button className="go" disabled={loading} onClick={()=>act('confirm')}><Check/>Xác nhận</button>
-   </div>:<button className="go" disabled={!ready||loading||(active&&!count)} onClick={()=>{
-    if(!open&&active&&music)audio.current.play().catch(()=>setError('Không phát được nhạc.'));
-    act(!active?'publish':open?'stop':'start')
-   }}>{open?<Square fill="currentColor"/>:<Play fill="currentColor"/>}{!active?'Mở phiên quay':open?config.manual?'Dừng 1 ô':'Dừng':!count?'Đã hết mã':winner?'Quay tiếp':'Quay ngay'}</button>}
+   </div>:<button className="go" disabled={!ready||loading||!count} onClick={()=>{
+    if(!open&&music)audio.current.play().catch(()=>setError('Không phát được nhạc.'));
+    act(open?'stop':'start')
+   }}>{open?<Square fill="currentColor"/>:<Play fill="currentColor"/>}{open?config.manual?'Dừng 1 ô':'Dừng':!count?'Đã hết mã':winner?'Quay tiếp':'Quay ngay'}</button>}
    {(!watch||feed?.active)&&<div className="session-meta">Phiên {watch?feed.session:session} <i/> {(watch?feed.mode:config.mode)==='person'?'Cá nhân':'Theo mã'} <i/> Còn {count} mã</div>}
    {music&&<audio ref={audio} controls loop src={music}/>}
    {error&&!settings.current?.open&&<p role="alert">{error}</p>}
-  </section>
+   {!host&&!watch&&<div className="demo">Quay thử trên máy này · <a href="/admin?create=lottery">Tạo game để chia sẻ</a></div>}
+  </section>}
   {!watch&&<>
   <dialog ref={settings} aria-label="Thiết lập" onCancel={e=>{if(loading)e.preventDefault()}} onClose={()=>setError('')}>
    <button className="dismiss" aria-label="Đóng" disabled={loading} onClick={()=>settings.current.close()}><X/></button>
    <h3>Thiết lập phiên {session}</h3>
-   <form onSubmit={apply}>
-    {field('title','Chương trình')}{field('prize','Tên giải')}
-    <label>Hình thức quay<select disabled={loading} value={draft.mode} onChange={e=>{setError('');setDraft({...draft,mode:e.target.value})}}>
-     <option value="range">Dãy số có thể kèm tiền tố</option><option value="list">Danh sách chữ và số</option><option value="person">Theo cá nhân</option>
-    </select></label>
-    {draft.mode==='range'?<div className="bounds">{field('prefix','Tiền tố')}{field('start','Từ')}{field('end','Đến')}</div>:draft.mode==='list'?<label>Mã cách nhau bằng dấu phẩy hoặc xuống dòng<textarea rows={4} value={draft.list} onChange={e=>setDraft({...draft,list:e.target.value})}/></label>:<>
-     <label>Danh sách Excel (.xlsx) hoặc CSV<input type="file" disabled={loading} accept=".xlsx,.csv" onChange={e=>upload(e.target.files[0])}/></label>
-     <p>Họ và tên, Đơn vị, Phòng ban, Mã dự thưởng. Dùng định dạng văn bản để giữ số 0 đầu mã.</p>
-     <b>{loading?'Đang đọc…':draft.people.length+' cá nhân'}</b></>}
-    <label>Cách dừng<select value={draft.manual?'manual':'all'} onChange={e=>setDraft({...draft,manual:e.target.value==='manual'})}><option value="all">Một lần cho toàn bộ mã</option><option value="manual">Từng ô từ phải sang trái</option></select></label>
-    {error&&<p role="alert">{error}</p>}
-    <button disabled={loading}>Áp dụng</button>
-   </form>
-   <details><summary>Hình nền và nhạc nền</summary>
-    <label>Hình nền<input type="file" accept="image/*" onChange={e=>setImage(e.target.files[0])}/></label>
-    <label>Nhạc nền<input type="file" accept="audio/*" onChange={e=>setSong(e.target.files[0])}/></label>
-    <button onClick={()=>{setImage(null);setSong(null);settings.current.querySelectorAll('details input').forEach(i=>i.value='')}}>Dùng nền mặc định, tắt nhạc</button>
+   {!setup&&form}
+   <details><summary>Quản lý phiên quay</summary>
+    <button disabled={loading} onClick={()=>{if(confirm('Giữ lịch sử và cho phép quay lại tất cả mã?'))act('reset')}}>Bắt đầu phiên mới</button>
+    {host&&<button disabled={loading} onClick={()=>act('pause')}>Tạm dừng phát cho khán giả</button>}
    </details>
-   <button disabled={loading} onClick={()=>{if(confirm('Giữ lịch sử và cho phép quay lại tất cả mã?'))act('reset')}}>Bắt đầu phiên mới</button>
-   {host&&active&&<button disabled={loading} onClick={async()=>{await act('pause');settings.current.close()}}>Tạm dừng công bố</button>}
   </dialog>
-  <dialog ref={share} aria-label="Chia sẻ chiến dịch">
+  <dialog className="share" ref={share} aria-label="Chia sẻ chiến dịch">
    <button className="dismiss" aria-label="Đóng" onClick={()=>share.current.close()}><X/></button>
-   <h3>Chia sẻ phiên quay</h3>
-   <p>{active?'Màn hình khán giả sẽ tự cập nhật theo từng lượt quay.':'Mở phiên quay để người xem theo dõi kết quả.'}</p>
+   <h3>Gửi màn hình cho khán giả</h3>
+   <p className="share-help">Gửi link này cho khán giả để xem kết quả trực tiếp. Bạn giữ trang hiện tại để điều khiển lượt quay.</p>
    <input readOnly aria-label="Liên kết" onFocus={e=>e.target.select()} value={url}/>
-   <button onClick={async()=>{try{await navigator.clipboard.writeText(url);setCopied(true)}catch{share.current.querySelector('input').select()}}}>{copied?'Đã sao chép':'Sao chép đường dẫn'}</button>
-   <a href={url} target="_blank" rel="noreferrer">Xem trang người chơi</a>
+   <button className="copy" onClick={async()=>{try{await navigator.clipboard.writeText(url);setCopied(true)}catch{share.current.querySelector('input').select()}}}>{copied?'Đã sao chép':'Sao chép đường dẫn'}</button>
+   <a href={url} target="_blank" rel="noreferrer">Mở màn hình khán giả</a>
+  <button onClick={()=>share.current.close()}>Vào phòng quay</button>
   </dialog>
   </>}
   <dialog ref={history} aria-label="Lịch sử quay">
