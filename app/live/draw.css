@@ -106,6 +106,7 @@
 .draw-form li{flex:1;border-bottom:3px solid #efded0;padding-bottom:9px}
 .draw-form li[aria-current]{color:#a01423;border-color:currentColor}
 .lotto .draw-form h3{font-size:19px;margin:0}
+.lotto .step-note{margin:-7px 0 2px;color:#79585a;font-size:14px}
 .draw-form .sources{display:grid;gap:7px}
 .lotto .sources button{background:white;color:#52272b;text-align:left;border:1px solid #e4d5c5;justify-content:space-between;padding:9px 13px}
 .lotto .sources button[aria-pressed=true]{background:#fff1da;color:#921526;border-color:#b52628}
@@ -120,6 +121,7 @@
 .draw-actions button:last-child{flex:1}
 .draw-actions button:first-child:not(:only-child){background:#faebde;color:var(--ink)}
 .lotto .share-help{margin-bottom:14px}
+.appearance-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px;color:#8a1526;font-size:12px;font-weight:700}.appearance-row span{display:flex;align-items:center;gap:5px;background:#fff3dc;border:1px solid #efd7b6;border-radius:999px;padding:7px 10px}.help-list{margin:0;padding-left:22px;color:#5f4142;line-height:1.75}.help-list strong{color:#8c1625}
 .lotto dialog.share>button.copy{background:var(--primary);color:white}
 .lotto .demo{margin-top:16px;background:#620013cf;padding:10px 16px;border-radius:18px;font-size:14px}
 .lotto .demo a{color:#ffe594;font-weight:700;text-decoration:underline}

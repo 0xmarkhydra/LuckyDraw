@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useMemo,useRef,useState} from 'react';
-import {History,Maximize,Settings2,ArrowLeft,Share2,Check,Ticket,X,Play,Square} from 'lucide-react';
+import {History,Maximize,Settings2,ArrowLeft,Share2,Check,Ticket,X,Play,Square,HelpCircle,Palette,Image as ImageIcon} from 'lucide-react';
 import confetti from 'canvas-confetti';
 import {entries,readPeople,defaults,transition,available} from './draw';
 import './draw.css';
@@ -28,7 +28,7 @@ export default function Live({host,token,back,watch,title}){
  const setup=host&&!active;
  const [loading,setLoading]=useState(false),[image,setImage]=useState(null),[song,setSong]=useState(null);
  const [feed,setFeed]=useState(null),[copied,setCopied]=useState(false);
- const settings=useRef(),history=useRef(),share=useRef(),audio=useRef(),version=useRef(null);
+ const settings=useRef(),history=useRef(),share=useRef(),help=useRef(),audio=useRef(),version=useRef(null);
  const bg=useMedia(image),music=useMedia(song);
  const api='/api/lottery?campaign='+encodeURIComponent(watch||host?.slug||'');
  useEffect(()=>{
@@ -129,13 +129,14 @@ export default function Live({host,token,back,watch,title}){
   <ol>{(setup?['Danh sách','Giải thưởng','Mở phiên']:['Danh sách','Giải thưởng']).map((label,i)=>
    <li key={label} aria-current={step===i+1?'step':undefined}>{i+1}. {label}</li>)}</ol>
   {step===1?<>
-   <h3>Bạn đã có mã dự thưởng chưa?</h3>
-   <div className="sources">{[['range','Chưa, tạo dãy số','001 đến 099, hoặc A001 đến A099'],['list','Có sẵn mã','Dán mã chữ hoặc số, ví dụ A, B, VIP01'],['person','Có danh sách người tham gia','Tải Excel hoặc CSV có họ tên và mã']].map(([mode,label,hint])=>
+   <h3>Danh sách mã quay thưởng</h3>
+   <p className="step-note">Chọn tạo nhanh theo khoảng số hoặc dán danh sách mã của anh. Mã số và chữ đều dùng được.</p>
+   <div className="sources">{[['range','Tạo tự động','Mặc định 001 đến 099, có thể thêm chữ đầu'],['list','Dán danh sách mã','Mỗi dòng một mã số hoặc chữ, ví dụ VIP01'],['person','Tải danh sách người','Excel/CSV gồm họ tên, đơn vị và mã']].map(([mode,label,hint])=>
     <button key={mode} type="button" disabled={loading} aria-pressed={draft.mode===mode} onClick={()=>{setError('');setDraft({...draft,mode})}}>
      <span>{label}<small>{hint}</small></span>{draft.mode===mode&&<Check size={18}/>}
     </button>)}</div>
-   {draft.mode==='range'?<div className="bounds">{field('start','Từ số')}{field('end','Đến số')}{field('prefix','Chữ đầu (nếu có)')}</div>:draft.mode==='list'?
-    <label>Mỗi mã một dòng hoặc cách nhau bằng dấu phẩy<textarea rows={3} value={draft.list} onChange={e=>setDraft({...draft,list:e.target.value})}/></label>:<>
+    {draft.mode==='range'?<div className="bounds">{field('start','Từ số')}{field('end','Đến số')}{field('prefix','Chữ đầu (nếu có)')}</div>:draft.mode==='list'?
+    <label>Dán mã, mỗi mã một dòng hoặc cách nhau bằng dấu phẩy<textarea rows={5} placeholder={'001\n002\nVIP01\nVIP02'} value={draft.list} onChange={e=>setDraft({...draft,list:e.target.value})}/></label>:<>
     <label>Danh sách (.xlsx hoặc .csv)<input type="file" disabled={loading} accept=".xlsx,.csv" onChange={e=>upload(e.target.files[0])}/></label>
     <p><a download="mau.csv" href={'data:text/csv;charset=utf-8,'+encodeURIComponent('\uFEFFHọ và tên,Đơn vị,Phòng ban,Mã dự thưởng\r\nNguyễn An,Hà Nội,Kế toán,0001')}>Tải mẫu CSV</a> · Đặt cột mã ở dạng văn bản để giữ số 0 đầu.</p></>}
    <p className="sample" role="status">{loading?'Đang đọc…':preview.issue||<><b>{preview.rows.length} mã có thể quay</b> · {preview.rows.slice(0,3).map(r=>r.code).join(', ')}{preview.rows.length>3?'…':''}</>}</p>
@@ -145,7 +146,8 @@ export default function Live({host,token,back,watch,title}){
     <option value="all">Dừng tất cả các ô trong một lần</option><option value="manual">Mỗi lần dừng một ô từ phải sang trái</option>
    </select></label>
    <p>Sau khi xác nhận, mã trúng sẽ được loại khỏi các lượt tiếp theo trong phiên.</p>
-   <details><summary>Nền và nhạc trên máy này</summary>
+   <div className="appearance-row"><span><ImageIcon size={17}/> Hình nền</span><span><Palette size={17}/> Chủ đề Tết</span><span>♫ Nhạc nền</span></div>
+   <details><summary>Tùy chỉnh hình nền và nhạc</summary>
     <label>Hình nền<input type="file" accept="image/*" onChange={e=>setImage(e.target.files[0])}/></label>
     <label>Nhạc nền<input type="file" accept="audio/*" onChange={e=>setSong(e.target.files[0])}/></label>
     <button type="button" onClick={e=>{setImage(null);setSong(null);e.currentTarget.closest('details').querySelectorAll('input').forEach(i=>i.value='')}}>Dùng nền mặc định, tắt nhạc</button>
@@ -167,7 +169,8 @@ export default function Live({host,token,back,watch,title}){
    <nav>
     {host&&active&&<button aria-label="Chia sẻ" onClick={()=>{setCopied(false);share.current.showModal()}}><Share2/><span>Chia sẻ</span></button>}
     {!watch&&!setup&&<button aria-label="Thiết lập" disabled={!ready||locked} onClick={edit}><Settings2/><span>Thiết lập</span></button>}
-    <button aria-label="Lịch sử" onClick={()=>history.current.showModal()}><History/><span>Lịch sử</span></button>
+    <button aria-label="Lịch sử" onClick={()=>history.current.showModal()}><History/><span>Kết quả</span></button>
+    <button aria-label="Hướng dẫn" onClick={()=>help.current.showModal()}><HelpCircle/><span>Hướng dẫn</span></button>
     <button aria-label="Toàn màn hình" onClick={()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()}><Maximize/></button>
    </nav>
   </header>
@@ -219,6 +222,11 @@ export default function Live({host,token,back,watch,title}){
    <h3>Lịch sử quay</h3>
    {!(watch?feed?.history:wins)?.length&&<p>Chưa có kết quả xác nhận.</p>}
    {(watch?feed?.history||[]:wins).map((x,i)=><article key={i}><small>Phiên {x.session||feed?.session} · {x.prize} {x.at}</small><h4>{x.code} {x.name}</h4>{[x.unit,x.dept].filter(Boolean).join(' · ')}</article>)}
+  </dialog>
+  <dialog ref={help} aria-label="Hướng dẫn quay số">
+   <button className="dismiss" aria-label="Đóng" onClick={()=>help.current.close()}><X/></button>
+   <h3>Hướng dẫn quay số</h3>
+   <ol className="help-list"><li>Thiết lập danh sách mã: tạo tự động hoặc dán mã chữ/số.</li><li>Đặt tên giải, chọn cách dừng từng ô hoặc dừng toàn bộ.</li><li>Bấm <strong>Mở phiên & chia sẻ</strong> để gửi link màn hình cho khán giả.</li><li>Bấm <strong>Quay ngay</strong>, kiểm tra mã rồi xác nhận kết quả.</li></ol>
   </dialog>
  </main>
 }
