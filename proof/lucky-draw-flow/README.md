@@ -30,5 +30,13 @@
 
 ## Video demo
 
+[Xem bản chậm có lời dẫn tiếng Việt (1:57)](quay-su-kien-huong-dan.mp4) — 12 bước với dữ liệu mô phỏng.
+
+- 00:00 Chọn Quay sự kiện và tạo mã.
+- 00:29 Đặt số suất cho từng giải.
+- 00:39 Phát mã bên ngoài ứng dụng, mở phiên và chia sẻ.
+- 01:01 Quay, dừng, xác nhận và chuyển giải.
+- 01:37 Khách mời đối chiếu phiếu 002 và xem lịch sử.
+
 - `ban-to-chuc-demo-v2.mp4`: ban tổ chức tạo mã, đặt giải, mở phiên, quay, xác nhận.
 - `user-chi-xem.mp4`: màn hình user/khán giả chỉ xem kết quả, không có form SĐT và không có nút quay.
