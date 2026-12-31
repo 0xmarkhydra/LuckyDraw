@@ -1,0 +1,29 @@
+# Minh chứng Lucky Draw
+
+Ảnh chụp Chrome trên máy thử, có dùng dữ liệu mô phỏng. Hai chế độ dưới đây là hai luồng riêng.
+
+## Quay sự kiện — ban tổ chức quay theo mã
+
+- 13-awards-list.png: chọn nguồn mã.
+- 14-awards-editor.png: mở cơ cấu giải thưởng.
+- 15-awards-1280.png và 15-awards-390.png: mẫu 4 hạng giải, 19 suất.
+- 16-next-1280.png và 16-next-390.png: đã trao 10 giải ba, lượt tiếp theo là giải nhì.
+- 17-history-1280.png và 17-history-390.png: lịch sử quay.
+
+1280 là màn hình máy tính, 390 là màn hình điện thoại.
+
+## Lucky Draw — khách tự quay bằng số điện thoại
+
+- 03-player-start.png: màn hình quay thử.
+- 04-player-form.png: hiệu ứng đang quay ở chế độ thử.
+- 05-player-phone.png: nhập số điện thoại và đồng ý thể lệ.
+- 06-player-result.png: kết quả nhận mã thưởng mô phỏng.
+
+## Quay sự kiện — ảnh phiên bản trước khi có nhiều giải
+
+- 01-setup-empty.png: danh sách mã mặc định.
+- 02-prize-setup.png: thiết lập một giải.
+- 07-host-ready.png: sẵn sàng quay.
+- 08-host-spinning.png: đang quay.
+- 09-host-confirm.png: dừng và chờ xác nhận.
+- 10-host-result.png: sau khi xác nhận.
