@@ -32,7 +32,7 @@ export async function POST(req){
   if(s.revision!==b.revision)return stale();
   const state=s.lottery_state||{config:{...defaults,title:s.title},session:1,wins:[],open:0};
   let next;
-  try{next=transition({...state,active:s.active},b.action,b.config)}
+  try{next=transition({...state,active:s.active},b.action,b.action==='select'?b.prize:b.config)}
   catch(e){return json({error:e.message},400)}
   const {data, error:updateError}=await owned(c.from('settings').update({
    lottery_state:next,lottery_public:audience(next),title:next.config.title,active:next.active

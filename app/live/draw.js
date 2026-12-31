@@ -65,6 +65,12 @@ export function pick(pool){
 }
 
 export const defaults={mode:'range',start:'001',end:'099',prefix:'',list:'A B C',people:[],title:'Hái Lộc Đầu Xuân',prize:'Giải nhất',manual:false};
+export const samplePrizes=[{name:'Giải ba',count:10},{name:'Giải nhì',count:5},{name:'Giải nhất',count:3},{name:'Giải đặc biệt',count:1}];
+export function prizeTiers({config,wins,session}){
+ const counts=new Map();
+ for(const win of wins)if(win.session===session)counts.set(win.prize,(counts.get(win.prize)||0)+1);
+ return (config.prizes||[]).map(p=>({...p,left:p.count-(counts.get(p.name)||0)}));
+}
 export function available({config,wins,session}){
  const used=new Set(wins.filter(w=>w.session===session).map(w=>w.code));
  return entries(config).filter(r=>!used.has(r.code));
@@ -77,6 +83,18 @@ export function configure(input){
  }
  if(!c.title||!c.prize||!['range','list','person'].includes(c.mode))throw Error('Điền tên chương trình và giải.');
  c.manual=input.manual===true;
+ if(input.prizes!==undefined){
+  if(!Array.isArray(input.prizes)||!input.prizes.length||input.prizes.length>100)throw Error('Cần từ 1 đến 100 hạng giải.');
+  const names=new Set();
+  c.prizes=input.prizes.map(p=>{
+   const name=typeof p?.name==='string'?p.name.trim():'';
+   if(!name||name.length>120||!Number.isSafeInteger(p.count)||p.count<1||p.count>50000)throw Error('Kiểm tra tên và số người trúng từng giải.');
+   if(names.has(name.toLowerCase()))throw Error('Trùng tên giải: '+name);
+   names.add(name.toLowerCase());
+   return {name,count:p.count};
+  });
+  c.prize=c.prizes[0].name;
+ }
  if(c.mode==='person'){
   if(!Array.isArray(input.people)||input.people.length>50000)throw Error('Kiểm tra danh sách cá nhân.');
   c.people=validate(input.people.map(row=>{
@@ -93,11 +111,28 @@ export function configure(input){
 }
 export function transition(state,action,input){
  const {config,session,wins,pending,open}=state;
+ const tiers=prizeTiers(state);
+ const current=tiers.find(p=>p.name===config.prize);
  if(!pending){
-  if(action==='save')return {...state,config:configure(input),result:null};
-  if(action==='reset')return {...state,session:session+1,result:null};
+  if(action==='save'){
+   const next=configure(input);
+   if(config.prizes&&!next.prizes)throw Error('Thiếu cơ cấu giải thưởng.');
+   if(next.prizes){
+    const rows=prizeTiers({...state,config:next});
+    if(rows.some(p=>p.left<0)||tiers.some(p=>p.left<p.count&&!rows.some(r=>r.name===p.name)))throw Error('Không thể xóa, đổi tên hoặc giảm số suất dưới số đã trao.');
+    if(rows.reduce((sum,p)=>sum+p.left,0)>available({...state,config:next}).length)throw Error('Số suất chưa trao vượt số mã còn lại.');
+    next.prize=rows.find(p=>p.left>0)?.name||next.prize;
+   }
+   return {...state,config:next,result:null};
+  }
+  if(action==='select'){
+   if(!tiers.some(p=>p.name===input&&p.left>0))throw Error('Giải không còn suất.');
+   return {...state,config:{...config,prize:input},result:null};
+  }
+  if(action==='reset')return {...state,session:session+1,result:null,config:{...config,prize:tiers[0]?.name||config.prize}};
   if(action==='publish'||action==='pause')return {...state,active:action==='publish'};
   if(action==='start'&&state.active){
+   if(config.prizes&&!current?.left)throw Error('Giải đã đủ người trúng.');
    const pool=available(state);
    if(!pool.length)throw Error('Đã quay hết mã.');
    const next=pick(pool);
@@ -108,13 +143,15 @@ export function transition(state,action,input){
  }else if(action==='cancel')return {...state,open:0,pending:null};
  else if(action==='confirm'&&!open){
   const result={...pending,session,prize:config.prize,title:config.title,at:new Date().toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})};
-  return {...state,pending:null,result,wins:[result,...wins]};
+  const index=tiers.indexOf(current);
+  const next=current?.left===1?[...tiers.slice(index+1),...tiers.slice(0,index)].find(p=>p.left>0):null;
+  return {...state,config:next?{...config,prize:next.name}:config,pending:null,result,wins:[result,...wins]};
  }
  throw Error('Lượt quay đã thay đổi. Kiểm tra lại.');
 }
 export function audience(state){
  const {config,session,open,pending,result,wins}=state;
- return {prize:config.prize,session,count:available(state).length,mode:config.mode,
+ return {prize:result?.prize||config.prize,session,count:available(state).length,mode:config.mode,
   width:pending?.code.length||result?.code.length||entries(config)[0].code.length,
   open:pending?open||pending.code.length:0,suffix:open?pending.code.slice(open):'',
   result:result?.code||'',history:wins.filter(w=>w.session===session).map(({code,prize})=>({code,prize}))};

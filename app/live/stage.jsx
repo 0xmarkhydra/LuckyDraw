@@ -2,7 +2,7 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {History,Maximize,Settings2,ArrowLeft,Share2,Check,Ticket,X,Play,Square,HelpCircle,Palette,Image as ImageIcon} from 'lucide-react';
 import confetti from 'canvas-confetti';
-import {entries,readPeople,defaults,transition,available} from './draw';
+import {entries,readPeople,defaults,transition,available,prizeTiers,samplePrizes} from './draw';
 import './draw.css';
 
 
@@ -69,19 +69,19 @@ export default function Live({host,token,back,watch,title}){
  const locked=!!pending||loading;
  function celebrate(){confetti({particleCount:115,spread:90,colors:['#ffbc36','#fff4ca','#ff6154'],disableForReducedMotion:true})}
 
- async function act(action){
+ async function act(action,prize){
   if(loading)return;
   setLoading(true);setError('');
   try{
    let next;
    if(host){
     const r=await fetch(api,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
-     body:JSON.stringify({action,revision:data.revision,config:action==='save'?draft:undefined})});
+     body:JSON.stringify({action,prize,revision:data.revision,config:action==='save'?draft:undefined})});
     next=await r.json();
     if(!r.ok)throw Error(next.error);
    }else{
     if(localStorage.getItem(storageKey)!==version.current)throw Error('Phiên đã thay đổi. Tải lại trang.');
-    next=transition(data,action,draft);
+    next=transition(data,action,action==='select'?prize:draft);
     const raw=JSON.stringify(next);
     localStorage.setItem(storageKey,raw);version.current=raw;
    }
@@ -117,20 +117,26 @@ export default function Live({host,token,back,watch,title}){
  }
  const field=(name,label)=><label>{label}<input maxLength={120} value={draft[name]} onChange={e=>setDraft({...draft,[name]:e.target.value})}/></label>;
  const url=host&&ready?location.origin+'/c/'+host.slug:'';
- const prize=watch?feed?.prize:config.prize;
+ const tiers=prizeTiers(data);
+ const done=tiers.length>0&&tiers.every(p=>!p.left);
+ const prize=watch?feed?.prize:result?.prize||config.prize;
+ const awards=draft.prizes||[{name:draft.prize,count:1+wins.filter(w=>w.session===session&&w.prize===draft.prize).length}];
+ function changeAwards(prizes){setDraft({...draft,prizes});setError('')}
+ function changeRow(i,patch){changeAwards(awards.map((p,j)=>i===j?{...p,...patch}:p))}
+
  const heading=watch?feed?.title||title:config.title;
  const form=!watch&&<form className="draw-form" onSubmit={e=>{
   e.preventDefault();
   if(loading||!ready)return;
   setError('');
-  if(step===1){if(preview.rows)setStep(2)}
+  if(step===1){if(preview.rows){changeAwards(awards);setStep(2)}}
   else act(step===2?'save':'publish')
  }}>
   <ol>{(setup?['Danh sách','Giải thưởng','Mở phiên']:['Danh sách','Giải thưởng']).map((label,i)=>
    <li key={label} aria-current={step===i+1?'step':undefined}>{i+1}. {label}</li>)}</ol>
   {step===1?<>
    <h3>Danh sách mã quay thưởng</h3>
-   <p className="step-note">Chọn tạo nhanh theo khoảng số hoặc dán danh sách mã của anh. Mã số và chữ đều dùng được.</p>
+   <p className="step-note">Chọn tạo nhanh theo khoảng số hoặc dán danh sách mã có sẵn. Mã số và chữ đều dùng được.</p>
    <div className="sources">{[['range','Tạo tự động','Mặc định 001 đến 099, có thể thêm chữ đầu'],['list','Dán danh sách mã','Mỗi dòng một mã số hoặc chữ, ví dụ VIP01'],['person','Tải danh sách người','Excel/CSV gồm họ tên, đơn vị và mã']].map(([mode,label,hint])=>
     <button key={mode} type="button" disabled={loading} aria-pressed={draft.mode===mode} onClick={()=>{setError('');setDraft({...draft,mode})}}>
      <span>{label}<small>{hint}</small></span>{draft.mode===mode&&<Check size={18}/>}
@@ -141,7 +147,22 @@ export default function Live({host,token,back,watch,title}){
     <p><a download="mau.csv" href={'data:text/csv;charset=utf-8,'+encodeURIComponent('\uFEFFHọ và tên,Đơn vị,Phòng ban,Mã dự thưởng\r\nNguyễn An,Hà Nội,Kế toán,0001')}>Tải mẫu CSV</a> · Đặt cột mã ở dạng văn bản để giữ số 0 đầu.</p></>}
    <p className="sample" role="status">{loading?'Đang đọc…':preview.issue||<><b>{preview.rows.length} mã có thể quay</b> · {preview.rows.slice(0,3).map(r=>r.code).join(', ')}{preview.rows.length>3?'…':''}</>}</p>
   </>:step===2?<>
-   {field('title','Tên chương trình')}{field('prize','Tên giải sẽ quay')}
+   {field('title','Tên chương trình')}
+   <div className="award-list">
+    <h3>Cơ cấu giải thưởng</h3>
+    <p>Quay từ trên xuống. Mỗi suất dành cho một mã khác nhau.</p>
+    <div className="award-line"><b>Tên giải</b><b>Số suất</b></div>
+    {awards.map((p,i)=><div className="award-line" key={i}>
+     <input aria-label={'Tên giải '+(i+1)} required maxLength={120} value={p.name} placeholder="Tên giải" onChange={e=>changeRow(i,{name:e.target.value})}/>
+     <input aria-label={'Số suất giải '+(i+1)} required type="number" min="1" max="50000" value={p.count||''} onChange={e=>changeRow(i,{count:Number(e.target.value)})}/>
+     <button type="button" aria-label={'Xóa giải '+(i+1)} disabled={awards.length===1} onClick={()=>changeAwards(awards.filter((_,j)=>i!==j))}><X size={17}/></button>
+    </div>)}
+    <div className="award-tools">
+     <button type="button" disabled={awards.length>=100} onClick={()=>changeAwards([...awards,{name:'',count:1}])}>+ Thêm giải</button>
+     <button type="button" onClick={()=>changeAwards(samplePrizes)}>Dùng mẫu 19 suất</button>
+    </div>
+    <strong>Tổng: {awards.reduce((sum,p)=>sum+p.count,0)} suất</strong>
+   </div>
    <label>Khi bấm Dừng<select value={draft.manual?'manual':'all'} onChange={e=>setDraft({...draft,manual:e.target.value==='manual'})}>
     <option value="all">Dừng tất cả các ô trong một lần</option><option value="manual">Mỗi lần dừng một ô từ phải sang trái</option>
    </select></label>
@@ -153,7 +174,8 @@ export default function Live({host,token,back,watch,title}){
     <button type="button" onClick={e=>{setImage(null);setSong(null);e.currentTarget.closest('details').querySelectorAll('input').forEach(i=>i.value='')}}>Dùng nền mặc định, tắt nhạc</button>
    </details>
   </>:<>
-   <h3>{config.prize}</h3>
+   <h3>Cơ cấu giải thưởng</h3>
+   {tiers.length?tiers.map(p=><div className="award-summary" key={p.name}><b>{p.name}</b><span>Còn {p.left}/{p.count} suất</span></div>):config.prize}
    <p className="sample">{count} mã có thể quay · {config.manual?'Dừng từng ô':'Dừng một lần'}</p>
    <p>Phát mã cho từng người trước khi quay. Khi mở phiên, bạn sẽ nhận được link để gửi khán giả. Link chỉ để xem, không dùng để đăng ký.</p>
   </>}
@@ -185,17 +207,20 @@ export default function Live({host,token,back,watch,title}){
    <div className="announcement" role="status">
     {open?(watch?'Đang quay…':config.manual?'Còn '+open+' ô · Dừng từ phải sang trái':'Đang quay…'):winner?<><strong>{winner.name||'Mã '+winner.code}</strong>{winner.name&&<p>{winner.unit} · {winner.dept}</p>}</>:watch&&!feed?.active?'Chờ ban tổ chức mở phiên':null}
    </div>
+   {!watch&&tiers.length>0&&!done&&<select className="award-select" aria-label="Chọn giải quay" value={config.prize} disabled={locked} onChange={e=>act('select',e.target.value)}>
+    {tiers.map(p=><option key={p.name} value={p.name} disabled={!p.left}>{p.name} · Còn {p.left}/{p.count} suất</option>)}
+   </select>}
    {watch?feed?.active?<div className="audience-note">Kết quả sẽ tự cập nhật khi ban tổ chức quay</div>:null:pending&&!open?<div className="decision">
     <button disabled={loading} onClick={()=>act('cancel')}>Hủy lượt</button>
     <button className="go" disabled={loading} onClick={()=>act('confirm')}><Check/>Xác nhận</button>
-   </div>:<button className="go" disabled={!ready||loading||!count} onClick={()=>{
+   </div>:<button className="go" disabled={!ready||loading||!count||done} onClick={()=>{
     if(!open&&music)audio.current.play().catch(()=>setError('Không phát được nhạc.'));
     act(open?'stop':'start')
-   }}>{open?<Square fill="currentColor"/>:<Play fill="currentColor"/>}{open?config.manual?'Dừng 1 ô':'Dừng':!count?'Đã hết mã':winner?'Quay tiếp':'Quay ngay'}</button>}
+   }}>{open?<Square fill="currentColor"/>:<Play fill="currentColor"/>}{open?config.manual?'Dừng 1 ô':'Dừng':done?'Đã trao hết giải':!count?'Đã hết mã':winner?'Quay tiếp':'Quay ngay'}</button>}
    {(!watch||feed?.active)&&<div className="session-meta">Phiên {watch?feed.session:session} <i/> {(watch?feed.mode:config.mode)==='person'?'Cá nhân':'Theo mã'} <i/> Còn {count} mã</div>}
    {music&&<audio ref={audio} controls loop src={music}/>}
    {error&&!settings.current?.open&&<p role="alert">{error}</p>}
-   {!host&&!watch&&<div className="demo">Quay thử trên máy này · <a href="/admin?create=lottery">Tạo game để chia sẻ</a></div>}
+   {!host&&!watch&&<div className="demo">Quay thử trên máy này · <a href="/admin?create=event">Tạo sự kiện để chia sẻ</a></div>}
   </section>}
   {!watch&&<>
   <dialog ref={settings} aria-label="Thiết lập" onCancel={e=>{if(loading)e.preventDefault()}} onClose={()=>setError('')}>
@@ -226,7 +251,7 @@ export default function Live({host,token,back,watch,title}){
   <dialog ref={help} aria-label="Hướng dẫn quay số">
    <button className="dismiss" aria-label="Đóng" onClick={()=>help.current.close()}><X/></button>
    <h3>Hướng dẫn quay số</h3>
-   <ol className="help-list"><li>Thiết lập danh sách mã: tạo tự động hoặc dán mã chữ/số.</li><li>Đặt tên giải, chọn cách dừng từng ô hoặc dừng toàn bộ.</li><li>Bấm <strong>Mở phiên & chia sẻ</strong> để gửi link màn hình cho khán giả.</li><li>Bấm <strong>Quay ngay</strong>, kiểm tra mã rồi xác nhận kết quả.</li></ol>
+   <ol className="help-list"><li>Thiết lập danh sách mã: tạo tự động hoặc dán mã chữ/số.</li><li>Thêm từng giải và số suất. Bạn có thể đổi giải trước khi quay. Khi đủ suất, hệ thống chuyển sang giải còn trống.</li><li>Bấm <strong>Mở phiên & chia sẻ</strong> để gửi link màn hình cho khán giả.</li><li>Bấm <strong>Quay ngay</strong>, kiểm tra mã rồi xác nhận kết quả.</li></ol>
   </dialog>
  </main>
 }
