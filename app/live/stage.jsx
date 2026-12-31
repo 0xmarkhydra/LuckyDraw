@@ -146,7 +146,7 @@ export default function Live({host,token,back,watch,title}){
     <option value="all">Dừng tất cả các ô trong một lần</option><option value="manual">Mỗi lần dừng một ô từ phải sang trái</option>
    </select></label>
    <p>Sau khi xác nhận, mã trúng sẽ được loại khỏi các lượt tiếp theo trong phiên.</p>
-   <div className="appearance-row"><span><ImageIcon size={17}/> Hình nền</span><span><Palette size={17}/> Chủ đề Tết</span><span>♫ Nhạc nền</span></div>
+   <div className="appearance-row"><span><ImageIcon size={17}/> Hình nền Tết</span><span><Palette size={17}/> Màu đỏ vàng</span><span>♫ Nhạc nền</span></div>
    <details><summary>Tùy chỉnh hình nền và nhạc</summary>
     <label>Hình nền<input type="file" accept="image/*" onChange={e=>setImage(e.target.files[0])}/></label>
     <label>Nhạc nền<input type="file" accept="audio/*" onChange={e=>setSong(e.target.files[0])}/></label>
