@@ -210,7 +210,7 @@ export default function Live({host,token,back,watch,title}){
    {!watch&&tiers.length>0&&!done&&<select className="award-select" aria-label="Chọn giải quay" value={config.prize} disabled={locked} onChange={e=>act('select',e.target.value)}>
     {tiers.map(p=><option key={p.name} value={p.name} disabled={!p.left}>{p.name} · Còn {p.left}/{p.count} suất</option>)}
    </select>}
-   {watch?feed?.active?<div className="audience-note">Kết quả sẽ tự cập nhật khi ban tổ chức quay</div>:null:pending&&!open?<div className="decision">
+   {watch?feed?.active?<div className="audience-note">Màn hình chỉ để xem · Ban tổ chức đã phát mã dự thưởng trước khi quay · Kết quả tự cập nhật</div>:null:pending&&!open?<div className="decision">
     <button disabled={loading} onClick={()=>act('cancel')}>Hủy lượt</button>
     <button className="go" disabled={loading} onClick={()=>act('confirm')}><Check/>Xác nhận</button>
    </div>:<button className="go" disabled={!ready||loading||!count||done} onClick={()=>{

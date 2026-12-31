@@ -27,3 +27,8 @@
 - 08-host-spinning.png: đang quay.
 - 09-host-confirm.png: dừng và chờ xác nhận.
 - 10-host-result.png: sau khi xác nhận.
+
+## Video demo
+
+- `ban-to-chuc-demo-v2.mp4`: ban tổ chức tạo mã, đặt giải, mở phiên, quay, xác nhận.
+- `user-chi-xem.mp4`: màn hình user/khán giả chỉ xem kết quả, không có form SĐT và không có nút quay.
