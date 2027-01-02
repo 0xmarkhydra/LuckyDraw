@@ -48,6 +48,25 @@
  box-shadow:0 0 10px 4px #ffcb40,0 0 36px #ff8900,inset 0 0 16px #ffbf37
 }
 @media(prefers-reduced-motion:no-preference){
+ .lotto section::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;
+  background:radial-gradient(ellipse at 50% 46%,#38000b30,#1c0009db 80%);
+  opacity:0;transition:opacity .6s
+ }
+ .lotto.finale section::before{opacity:1;transition-duration:2.6s}
+ .lotto.finale .spotlight b:not(.running){filter:brightness(.7);transition:filter 1.2s}
+ .lotto.finale.hush .reels b.running{color:transparent;text-shadow:none;animation:none}
+ .lotto.hush .running span{visibility:hidden}
+ .lotto.finale.hush .reels b.running::after{
+  content:'?';display:grid;place-items:center;background:none;animation:none;color:#a00b19
+ }
+ .lotto.awarded .reels{animation:prize-reveal 1.8s ease-out both}
+ .lotto.awarded .announcement strong{animation:prize-reveal 1s ease-out both;color:#fff1a1}
+ @keyframes prize-reveal{
+  0%{transform:scale(.97)}
+  22%{transform:scale(1.09);filter:drop-shadow(0 0 18px #ffd754)}
+  100%{transform:scale(1.035)}
+ }
  .lotto .spotlight b.running:first-child:not(:has(+.running)){animation:drum-pulse .82s ease-in-out infinite}
  .lotto .spotlight{position:relative}
  .lotto .spotlight:has(.running:first-child:not(:has(+.running)))::before{

@@ -29,7 +29,8 @@ export default function Live({host,token,back,watch,title}){
  const [loading,setLoading]=useState(false),[image,setImage]=useState(null),[song,setSong]=useState(null);
  const [feed,setFeed]=useState(null),[copied,setCopied]=useState(false);
  const settings=useRef(),history=useRef(),share=useRef(),help=useRef(),audio=useRef(),version=useRef(null);
- const sound=useRef(null);
+ const sound=useRef(null),victory=useRef(null);
+ const [hush,setHush]=useState(false);
  const [brake,setBrake]=useState(0);
  const [muted,setMuted]=useState(false);
  useEffect(()=>()=>{sound.current?.close()},[]);
@@ -82,26 +83,44 @@ export default function Live({host,token,back,watch,title}){
  const winner=watch?feed?.result?{code:feed.result}:null:pending||result;
  const target=watch?feed?.result||(feed?.waiting?'?'.repeat(feed.width-[...feed.suffix].length):'0'.repeat(open||feed?.width||3))+(feed?.suffix||''):winner?.code||entries(config)[0].code.replace(/./gu,'0');
  const locked=!!pending||loading;
- function celebrate(){confetti({particleCount:115,spread:90,colors:['#ffbc36','#fff4ca','#ff6154'],disableForReducedMotion:true})}
+ function celebrate(){
+  if(victory.current&&!victory.current.muted)victory.current.play().catch(()=>{});
+  for(const x of [.2,.8]){
+   confetti({origin:{x,y:.43},particleCount:85,spread:360,startVelocity:36,
+    colors:['#ffbc36','#fff4ca','#ffda64'],disableForReducedMotion:true});
+  }
+ }
 
  async function act(action,prize){
   if(loading)return;
   setLoading(true);setError('');
   try{
    if(action==='stop'&&config.manual&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-    const pauses=open===1
-     ?[130,135,140,150,165,180,200,230,270,320,390,480,620,950]
-     :[130,140,160,180,210,250,300,370,500];
-    for(const ms of pauses){
+    const final=open===1;
+    const duration=final?5700:open===2?4000:3000;
+    const steps=final?20:open===2?16:13;
+    const start=performance.now();
+    for(let i=1;i<=steps;i++){
      if(!settings.current)return;
-     setBrake(n=>n+1);
+     const end=125*i+(duration-125*steps)*(i/steps)**3;
+     const ms=start+end-performance.now();
+     if(ms<=0)continue;
+     setBrake(i);
      beat();
-     if(open===1&&ms>=320){
-      for(let t=.085;t<ms/1000-.2;t+=.085)beat(false,t);
-     }
+     const interval=final ? .075 : open===2 ? .105 : .15;
+     for(let t=interval;t<ms/1000-.16;t+=interval)beat(false,t);
      await new Promise(resolve=>setTimeout(resolve,ms));
     }
     if(!settings.current)return;
+    if(final){
+     setHush(true);
+     const track=audio.current,wasMuted=track?.muted;
+     if(track)track.muted=true;
+     await new Promise(resolve=>setTimeout(resolve,800));
+     if(track)track.muted=wasMuted;
+     setHush(false);
+     if(!settings.current)return;
+    }
    }
    let next;
    if(host){
@@ -216,7 +235,7 @@ export default function Live({host,token,back,watch,title}){
    <button key={step} disabled={!ready||loading||(step===1&&!preview.rows)}>{step===1?'Tiếp tục: Giải thưởng':step===2?'Lưu thiết lập':'Mở phiên & chia sẻ'}</button>
   </div>
  </form>;
- return <main className={'lotto'+(bg?' custom':'')} style={bg?{backgroundImage:'linear-gradient(#48051966,#48051988),url('+bg+')'}:{}}>
+ return <main className={'lotto'+(bg?' custom':'')+(open===1&&(watch||config.manual)?' finale':'')+(hush?' hush':'')+(result||feed?.result?' awarded':'')} style={bg?{backgroundImage:'linear-gradient(#48051966,#48051988),url('+bg+')'}:{}}>
   <header>
    {host?<button aria-label="Chiến dịch" onClick={back}><ArrowLeft/></button>:<a href="/"><Ticket/>LuckyDraw</a>}
    <nav>
@@ -249,6 +268,7 @@ export default function Live({host,token,back,watch,title}){
     <button disabled={loading} onClick={()=>act('cancel')}>Hủy lượt</button>
     <button className="go" disabled={loading} onClick={()=>act('confirm')}><Check/>Xác nhận</button>
    </div>:<button className="go" disabled={!ready||loading||!count||done} onClick={()=>{
+    if(!open&&victory.current){victory.current.pause();victory.current.currentTime=0}
     if(!open&&music)audio.current.play().catch(()=>setError('Không phát được nhạc.'));
     if(!muted&&window.AudioContext){
      try{
@@ -259,6 +279,7 @@ export default function Live({host,token,back,watch,title}){
     act(open?'stop':'start')
    }}>{open?<Square fill="currentColor"/>:<Play fill="currentColor"/>}{open?config.manual?loading?'Đang chốt…':'Dừng 1 ô':'Dừng':done?'Đã trao hết giải':!count?'Đã hết mã':winner?'Quay tiếp':'Quay ngay'}</button>}
    {(!watch||feed?.active)&&<div className="session-meta">Phiên {watch?feed.session:session} <i/> {(watch?feed.mode:config.mode)==='person'?'Cá nhân':'Theo mã'} <i/> Còn {count} mã</div>}
+   {!watch&&<audio ref={victory} muted={muted} preload="auto" src="/event-victory.mp3"/>}
    {music&&<audio ref={audio} controls loop src={music}/>}
    {error&&!settings.current?.open&&<p role="alert">{error}</p>}
    {!host&&!watch&&<div className="demo">Quay thử trên máy này · <a href="/admin?create=event">Tạo sự kiện để chia sẻ</a></div>}

@@ -30,7 +30,7 @@
 
 ## Video demo
 
-[Dừng từng ô có tiếng trống](dung-tung-o.mp4) — quay thử trên Chrome, khung hình điện thoại, âm thanh trực tiếp từ trò chơi.
+[Dừng từng ô có tiếng trống](dung-tung-o.mp4) — Chrome, tốc độ thực, 26 giây. Ba nhịp dừng 3 / 4 / 6,5 giây. Xem khoảng lặng ở 00:20 và công bố mã 070 ở 00:22.
 
 [Xem bản giọng Minh Quân (2:08)](quay-su-kien-minh-quan.mp4) — 12 bước với dữ liệu mô phỏng.
 
