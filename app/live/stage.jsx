@@ -33,10 +33,10 @@ export default function Live({host,token,back,watch,title}){
  const [brake,setBrake]=useState(0);
  const [muted,setMuted]=useState(false);
  useEffect(()=>()=>{sound.current?.close()},[]);
- function beat(chime=false){
+ function beat(chime=false,delay=0){
   const ctx=sound.current;
   if(ctx?.state!=='running')return;
-  const t=ctx.currentTime,osc=ctx.createOscillator(),gain=ctx.createGain();
+  const t=ctx.currentTime+delay,osc=ctx.createOscillator(),gain=ctx.createGain();
   osc.frequency.setValueAtTime(chime?1046:220,t);
   if(!chime)osc.frequency.exponentialRampToValueAtTime(70,t+.09);
   gain.gain.setValueAtTime(chime ? .09 : .24,t);
@@ -89,11 +89,16 @@ export default function Live({host,token,back,watch,title}){
   setLoading(true);setError('');
   try{
    if(action==='stop'&&config.manual&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-    const pauses=open===1?[80,90,100,115,130,160,210,280,400]:[90,110,140,180,260];
+    const pauses=open===1
+     ?[130,135,140,150,165,180,200,230,270,320,390,480,620,950]
+     :[130,140,160,180,210,250,300,370,500];
     for(const ms of pauses){
      if(!settings.current)return;
      setBrake(n=>n+1);
      beat();
+     if(open===1&&ms>=320){
+      for(let t=.085;t<ms/1000-.2;t+=.085)beat(false,t);
+     }
      await new Promise(resolve=>setTimeout(resolve,ms));
     }
     if(!settings.current)return;

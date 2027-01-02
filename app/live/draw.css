@@ -49,7 +49,26 @@
 }
 @media(prefers-reduced-motion:no-preference){
  .lotto .spotlight b.running:first-child:not(:has(+.running)){animation:drum-pulse .82s ease-in-out infinite}
- .lotto .braking b.running:not(:has(+.running)){animation:drum-pulse .38s ease-in-out infinite}
+ .lotto .spotlight{position:relative}
+ .lotto .spotlight:has(.running:first-child:not(:has(+.running)))::before{
+  content:'';position:absolute;inset:-55% 0;z-index:-1;pointer-events:none;
+  background:repeating-conic-gradient(from 6deg,#ffe48066 0deg,transparent 9deg 18deg);
+  mask-image:radial-gradient(ellipse,#000 25%,transparent 70%);
+  animation:gold-rays 2.4s ease-in-out infinite alternate
+ }
+ .lotto .spotlight b.running{overflow:hidden}
+ .lotto .running span{animation:roll-digit .12s ease-out}
+ .lotto .braking b.running:not(:has(+.running)) span{animation-duration:.22s}
+ .lotto .spotlight b.running:not(:has(+.running))::after{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(115deg,transparent 30%,#fff9cdad 49%,transparent 68%);
+  animation:sweep-gold 1.65s ease-in-out infinite
+ }
+ .lotto .braking b.running:not(:has(+.running))::after{animation-duration:.9s}
+ .lotto .braking b.running:not(:has(+.running)){animation:drum-pulse .65s ease-in-out infinite}
+ @keyframes gold-rays{from{opacity:.45;transform:rotate(-6deg)}to{opacity:1;transform:rotate(6deg)}}
+ @keyframes roll-digit{from{transform:translateY(-65%);opacity:.4}75%{transform:translateY(5%)}}
+ @keyframes sweep-gold{from{transform:translateX(-110%)}75%,to{transform:translateX(110%)}}
  .lotto .reels b:not(.running){animation:seal-number .42s ease-out}
  @keyframes drum-pulse{50%{transform:scale(1.045);filter:brightness(1.15)}}
  @keyframes seal-number{0%{transform:translateY(-5%) scale(.95)}35%{transform:translateY(2%) scale(1.04);filter:brightness(1.24)}}
