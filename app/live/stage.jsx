@@ -65,7 +65,7 @@ export default function Live({host,token,back,watch,title}){
  const count=watch?feed?.count:pool.length;
  const open=watch?feed?.open||0:data.open;
  const winner=watch?feed?.result?{code:feed.result}:null:pending||result;
- const target=watch?feed?.result||'0'.repeat(open||feed?.width||3)+(feed?.suffix||''):winner?.code||entries(config)[0].code.replace(/./gu,'0');
+ const target=watch?feed?.result||(feed?.waiting?'?'.repeat(feed.width-[...feed.suffix].length):'0'.repeat(open||feed?.width||3))+(feed?.suffix||''):winner?.code||entries(config)[0].code.replace(/./gu,'0');
  const locked=!!pending||loading;
  function celebrate(){confetti({particleCount:115,spread:90,colors:['#ffbc36','#fff4ca','#ff6154'],disableForReducedMotion:true})}
 
@@ -164,7 +164,7 @@ export default function Live({host,token,back,watch,title}){
     <strong>Tổng: {awards.reduce((sum,p)=>sum+p.count,0)} suất</strong>
    </div>
    <label>Khi bấm Dừng<select value={draft.manual?'manual':'all'} onChange={e=>setDraft({...draft,manual:e.target.value==='manual'})}>
-    <option value="all">Dừng tất cả các ô trong một lần</option><option value="manual">Mỗi lần dừng một ô từ phải sang trái</option>
+    <option value="manual">Mỗi lần dừng một ô từ phải sang trái</option><option value="all">Dừng tất cả các ô trong một lần</option>
    </select></label>
    <p>Sau khi xác nhận, mã trúng sẽ được loại khỏi các lượt tiếp theo trong phiên.</p>
    <div className="appearance-row"><span><ImageIcon size={17}/> Hình nền Tết</span><span><Palette size={17}/> Màu đỏ vàng</span><span>♫ Nhạc nền</span></div>
@@ -205,7 +205,7 @@ export default function Live({host,token,back,watch,title}){
    <h2>{prize||(feed?'Chưa mở phiên':'Đang kết nối…')}</h2>
    <Reels target={target} open={open}/>
    <div className="announcement" role="status">
-    {open?(watch?'Đang quay…':config.manual?'Còn '+open+' ô · Dừng từ phải sang trái':'Đang quay…'):winner?<><strong>{winner.name||'Mã '+winner.code}</strong>{winner.name&&<p>{winner.unit} · {winner.dept}</p>}</>:watch&&!feed?.active?'Chờ ban tổ chức mở phiên':null}
+    {open?(watch?'Đang quay…':config.manual?'Còn '+open+' ô · Dừng từ phải sang trái':'Đang quay…'):winner?<><strong>{winner.name||'Mã '+winner.code}</strong>{winner.name&&<p>{winner.unit} · {winner.dept}</p>}</>:feed?.waiting?'Chờ ban tổ chức xác nhận':watch&&!feed?.active?'Chờ ban tổ chức mở phiên':null}
    </div>
    {!watch&&tiers.length>0&&!done&&<select className="award-select" aria-label="Chọn giải quay" value={config.prize} disabled={locked} onChange={e=>act('select',e.target.value)}>
     {tiers.map(p=><option key={p.name} value={p.name} disabled={!p.left}>{p.name} · Còn {p.left}/{p.count} suất</option>)}

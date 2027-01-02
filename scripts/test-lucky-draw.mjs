@@ -20,7 +20,9 @@ test('19 awards: cancel, switch, advance, finish and reset',()=>{
  assert.equal(prizeTiers(s)[3].left,1);
  for(let i=0;i<19;i++){
   const prize=s.config.prize;
-  for(const action of ['start','stop','confirm'])s=transition(s,action);
+  s=transition(s,'start');
+  while(s.open)s=transition(s,'stop');
+  s=transition(s,'confirm');
   assert.equal(audience(s).prize,prize);
   if(i===0){
    assert.equal(s.config.prize,'Giải ba');
@@ -34,4 +36,19 @@ test('19 awards: cancel, switch, advance, finish and reset',()=>{
  s=transition(s,'reset');
  assert.deepEqual(prizeTiers(s).map(p=>p.left),[10,5,3,1]);
  assert.equal(s.wins.length,19);
+});
+
+test('event defaults: reveal one character from the right, publish only on confirmation',()=>{
+ let s={config:{...defaults,mode:'list',list:'A002'},session:1,active:true,wins:[],open:0};
+ s=transition(s,'start');
+ for(const [open,suffix] of [[3,'2'],[2,'02'],[1,'002'],[0,'002']]){
+  s=transition(s,'stop');
+  const view=audience(s);
+  assert.equal(view.open,open);
+  assert.equal(view.suffix,suffix);
+  assert.equal(view.waiting,open===0);
+  assert.equal(view.result,'');
+  if(open)assert.throws(()=>transition(s,'confirm'));
+ }
+ assert.equal(audience(transition(s,'confirm')).result,'A002');
 });

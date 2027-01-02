@@ -30,13 +30,15 @@
 
 ## Video demo
 
-[Xem bản giọng Minh Quân (2:05)](quay-su-kien-minh-quan.mp4) — 12 bước với dữ liệu mô phỏng.
+[Xem bản giọng Minh Quân (2:08)](quay-su-kien-minh-quan.mp4) — 12 bước với dữ liệu mô phỏng.
 
 - 00:00 Chọn Quay sự kiện và tạo mã.
 - 00:32 Đặt số suất cho từng giải.
 - 00:43 Phát mã bên ngoài ứng dụng, mở phiên và chia sẻ.
-- 01:05 Quay, dừng, xác nhận và chuyển giải.
-- 01:45 Khách mời đối chiếu phiếu 002 và xem lịch sử.
+- 01:05 Chọn giải và bắt đầu quay.
+- 01:15 Bấm “Dừng 1 ô” ba lần, từ phải sang trái.
+- 01:28 Xác nhận mã 002 và chuyển giải.
+- 01:48 Khách mời đối chiếu phiếu 002 và xem lịch sử.
 
 [Bản trước (1:57)](quay-su-kien-huong-dan.mp4)
 

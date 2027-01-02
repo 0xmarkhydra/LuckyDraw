@@ -64,7 +64,7 @@ export function pick(pool){
  return pool[n%pool.length];
 }
 
-export const defaults={mode:'range',start:'001',end:'099',prefix:'',list:'A B C',people:[],title:'Hái Lộc Đầu Xuân',prize:'Giải nhất',manual:false};
+export const defaults={mode:'range',start:'001',end:'099',prefix:'',list:'A B C',people:[],title:'Hái Lộc Đầu Xuân',prize:'Giải nhất',manual:true};
 export const samplePrizes=[{name:'Giải ba',count:10},{name:'Giải nhì',count:5},{name:'Giải nhất',count:3},{name:'Giải đặc biệt',count:1}];
 export function prizeTiers({config,wins,session}){
  const counts=new Map();
@@ -82,7 +82,7 @@ export function configure(input){
   c[k]=input[k].trim();
  }
  if(!c.title||!c.prize||!['range','list','person'].includes(c.mode))throw Error('Điền tên chương trình và giải.');
- c.manual=input.manual===true;
+ c.manual=input.manual!==false;
  if(input.prizes!==undefined){
   if(!Array.isArray(input.prizes)||!input.prizes.length||input.prizes.length>100)throw Error('Cần từ 1 đến 100 hạng giải.');
   const names=new Set();
@@ -136,7 +136,7 @@ export function transition(state,action,input){
    const pool=available(state);
    if(!pool.length)throw Error('Đã quay hết mã.');
    const next=pick(pool);
-   return {...state,pending:next,open:next.code.length,result:null};
+   return {...state,pending:next,open:[...next.code].length,result:null};
   }
  }else if(action==='stop'&&open){
   return {...state,open:config.manual?open-1:0};
@@ -152,7 +152,7 @@ export function transition(state,action,input){
 export function audience(state){
  const {config,session,open,pending,result,wins}=state;
  return {prize:result?.prize||config.prize,session,count:available(state).length,mode:config.mode,
-  width:pending?.code.length||result?.code.length||entries(config)[0].code.length,
-  open:pending?open||pending.code.length:0,suffix:open?pending.code.slice(open):'',
+  width:[...(pending?.code||result?.code||entries(config)[0].code)].length,
+  open,waiting:!!pending&&!open,suffix:pending&&config.manual?[...pending.code].slice(open||1).join(''):'',
   result:result?.code||'',history:wins.filter(w=>w.session===session).map(({code,prize})=>({code,prize}))};
 }
