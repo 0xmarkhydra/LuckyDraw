@@ -42,6 +42,18 @@
  text-shadow:0 2px #fff9cc
 }
 .lotto .running{color:#cb3119}
+.lotto .spotlight b.running:has(+.running){filter:brightness(.83) blur(1px)}
+.lotto .spotlight b.running:not(:has(+.running)){
+ position:relative;outline:3px solid #fff4b5;
+ box-shadow:0 0 10px 4px #ffcb40,0 0 36px #ff8900,inset 0 0 16px #ffbf37
+}
+@media(prefers-reduced-motion:no-preference){
+ .lotto .spotlight b.running:first-child:not(:has(+.running)){animation:drum-pulse .82s ease-in-out infinite}
+ .lotto .braking b.running:not(:has(+.running)){animation:drum-pulse .38s ease-in-out infinite}
+ .lotto .reels b:not(.running){animation:seal-number .42s ease-out}
+ @keyframes drum-pulse{50%{transform:scale(1.045);filter:brightness(1.15)}}
+ @keyframes seal-number{0%{transform:translateY(-5%) scale(.95)}35%{transform:translateY(2%) scale(1.04);filter:brightness(1.24)}}
+}
 .lotto .announcement{display:grid;align-content:center;min-height:clamp(52px,9svh,94px);font-size:16px;text-shadow:0 2px 4px #650010}
 .lotto .announcement strong{font-size:clamp(21px,3.5svh,36px)}
 .lotto .announcement p{font-size:15px}
@@ -74,7 +86,7 @@
 .lotto summary{cursor:pointer;font-weight:650}
 .lotto h4{margin:5px 0;font-size:18px}
 @media(max-width:700px){
- .lotto header{padding:14px 16px}
+ .lotto nav{flex-wrap:wrap}
  .lotto header button{padding:0}
  .lotto nav span{display:none}
  .lotto section{padding:5svh 3vw 13svh}
@@ -151,7 +163,7 @@
 .lotto .award-select option:disabled{color:#dab8ac}
 @media(max-width:520px){
  .lotto .award-tools button{padding-inline:7px}
- .lotto nav button[aria-label="Hướng dẫn"] span{display:none}
- .lotto nav button[aria-label="Hướng dẫn"]{padding:0}
+ .lotto nav button:has(span) span{display:none}
+ .lotto nav button:has(span){padding:0}
  .lotto header{flex-wrap:wrap}
 }

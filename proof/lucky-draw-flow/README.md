@@ -30,6 +30,8 @@
 
 ## Video demo
 
+[Dừng từng ô có tiếng trống](dung-tung-o.mp4) — quay thử trên Chrome, khung hình điện thoại, âm thanh trực tiếp từ trò chơi.
+
 [Xem bản giọng Minh Quân (2:08)](quay-su-kien-minh-quan.mp4) — 12 bước với dữ liệu mô phỏng.
 
 - 00:00 Chọn Quay sự kiện và tạo mã.

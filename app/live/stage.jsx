@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useMemo,useRef,useState} from 'react';
-import {History,Maximize,Settings2,ArrowLeft,Share2,Check,Ticket,X,Play,Square,HelpCircle,Palette,Image as ImageIcon} from 'lucide-react';
+import {Volume2,VolumeX,History,Maximize,Settings2,ArrowLeft,Share2,Check,Ticket,X,Play,Square,HelpCircle,Palette,Image as ImageIcon} from 'lucide-react';
 import confetti from 'canvas-confetti';
 import {entries,readPeople,defaults,transition,available,prizeTiers,samplePrizes} from './draw';
 import './draw.css';
@@ -29,6 +29,21 @@ export default function Live({host,token,back,watch,title}){
  const [loading,setLoading]=useState(false),[image,setImage]=useState(null),[song,setSong]=useState(null);
  const [feed,setFeed]=useState(null),[copied,setCopied]=useState(false);
  const settings=useRef(),history=useRef(),share=useRef(),help=useRef(),audio=useRef(),version=useRef(null);
+ const sound=useRef(null);
+ const [brake,setBrake]=useState(0);
+ const [muted,setMuted]=useState(false);
+ useEffect(()=>()=>{sound.current?.close()},[]);
+ function beat(chime=false){
+  const ctx=sound.current;
+  if(ctx?.state!=='running')return;
+  const t=ctx.currentTime,osc=ctx.createOscillator(),gain=ctx.createGain();
+  osc.frequency.setValueAtTime(chime?1046:220,t);
+  if(!chime)osc.frequency.exponentialRampToValueAtTime(70,t+.09);
+  gain.gain.setValueAtTime(chime ? .09 : .24,t);
+  gain.gain.exponentialRampToValueAtTime(.0001,t+(chime ? .55 : .16));
+  osc.connect(gain).connect(ctx.destination);
+  osc.start(t);osc.stop(t+.6);
+ }
  const bg=useMedia(image),music=useMedia(song);
  const api='/api/lottery?campaign='+encodeURIComponent(watch||host?.slug||'');
  useEffect(()=>{
@@ -73,6 +88,16 @@ export default function Live({host,token,back,watch,title}){
   if(loading)return;
   setLoading(true);setError('');
   try{
+   if(action==='stop'&&config.manual&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const pauses=open===1?[80,90,100,115,130,160,210,280,400]:[90,110,140,180,260];
+    for(const ms of pauses){
+     if(!settings.current)return;
+     setBrake(n=>n+1);
+     beat();
+     await new Promise(resolve=>setTimeout(resolve,ms));
+    }
+    if(!settings.current)return;
+   }
    let next;
    if(host){
     const r=await fetch(api,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
@@ -86,12 +111,13 @@ export default function Live({host,token,back,watch,title}){
     localStorage.setItem(storageKey,raw);version.current=raw;
    }
    setData(next);
+   if(action==='stop')beat(true);
    if(action==='save'||action==='pause')setStep(3);
    if(settings.current?.open)settings.current.close();
    if(action==='publish'){setCopied(false);share.current.showModal()}
    if(action==='confirm')celebrate();
   }catch(e){setError(e.message||'Không lưu được phiên quay.')}
-  finally{setLoading(false)}
+  finally{setBrake(0);setLoading(false)}
  }
  async function upload(file){
   if(!file)return;
@@ -189,6 +215,10 @@ export default function Live({host,token,back,watch,title}){
   <header>
    {host?<button aria-label="Chiến dịch" onClick={back}><ArrowLeft/></button>:<a href="/"><Ticket/>LuckyDraw</a>}
    <nav>
+    {!watch&&!setup&&<button aria-label={muted?'Bật âm thanh quay':'Tắt âm thanh quay'} onClick={()=>{
+     if(!muted){sound.current?.close();sound.current=null}
+     setMuted(!muted);
+    }}>{muted?<VolumeX/>:<Volume2/>}</button>}
     {host&&active&&<button aria-label="Chia sẻ" onClick={()=>{setCopied(false);share.current.showModal()}}><Share2/><span>Chia sẻ</span></button>}
     {!watch&&!setup&&<button aria-label="Thiết lập" disabled={!ready||locked} onClick={edit}><Settings2/><span>Thiết lập</span></button>}
     <button aria-label="Lịch sử" onClick={()=>history.current.showModal()}><History/><span>Kết quả</span></button>
@@ -203,9 +233,9 @@ export default function Live({host,token,back,watch,title}){
   </div>:<section>
    <h1>{heading}</h1>
    <h2>{prize||(feed?'Chưa mở phiên':'Đang kết nối…')}</h2>
-   <Reels target={target} open={open}/>
+   <Reels target={target} open={open} brake={brake} spotlight={watch||config.manual}/>
    <div className="announcement" role="status">
-    {open?(watch?'Đang quay…':config.manual?'Còn '+open+' ô · Dừng từ phải sang trái':'Đang quay…'):winner?<><strong>{winner.name||'Mã '+winner.code}</strong>{winner.name&&<p>{winner.unit} · {winner.dept}</p>}</>:feed?.waiting?'Chờ ban tổ chức xác nhận':watch&&!feed?.active?'Chờ ban tổ chức mở phiên':null}
+    {open?(open===1&&(watch||config.manual)?'Ô cuối cùng…':watch?'Đang quay…':config.manual?'Còn '+open+' ô · Dừng từ phải sang trái':'Đang quay…'):winner?<><strong>{winner.name||'Mã '+winner.code}</strong>{winner.name&&<p>{winner.unit} · {winner.dept}</p>}</>:feed?.waiting?'Chờ ban tổ chức xác nhận':watch&&!feed?.active?'Chờ ban tổ chức mở phiên':null}
    </div>
    {!watch&&tiers.length>0&&!done&&<select className="award-select" aria-label="Chọn giải quay" value={config.prize} disabled={locked} onChange={e=>act('select',e.target.value)}>
     {tiers.map(p=><option key={p.name} value={p.name} disabled={!p.left}>{p.name} · Còn {p.left}/{p.count} suất</option>)}
@@ -215,8 +245,14 @@ export default function Live({host,token,back,watch,title}){
     <button className="go" disabled={loading} onClick={()=>act('confirm')}><Check/>Xác nhận</button>
    </div>:<button className="go" disabled={!ready||loading||!count||done} onClick={()=>{
     if(!open&&music)audio.current.play().catch(()=>setError('Không phát được nhạc.'));
+    if(!muted&&window.AudioContext){
+     try{
+      sound.current??=new AudioContext();
+      sound.current.resume().catch(()=>{});
+     }catch{setMuted(true)}
+    }
     act(open?'stop':'start')
-   }}>{open?<Square fill="currentColor"/>:<Play fill="currentColor"/>}{open?config.manual?'Dừng 1 ô':'Dừng':done?'Đã trao hết giải':!count?'Đã hết mã':winner?'Quay tiếp':'Quay ngay'}</button>}
+   }}>{open?<Square fill="currentColor"/>:<Play fill="currentColor"/>}{open?config.manual?loading?'Đang chốt…':'Dừng 1 ô':'Dừng':done?'Đã trao hết giải':!count?'Đã hết mã':winner?'Quay tiếp':'Quay ngay'}</button>}
    {(!watch||feed?.active)&&<div className="session-meta">Phiên {watch?feed.session:session} <i/> {(watch?feed.mode:config.mode)==='person'?'Cá nhân':'Theo mã'} <i/> Còn {count} mã</div>}
    {music&&<audio ref={audio} controls loop src={music}/>}
    {error&&!settings.current?.open&&<p role="alert">{error}</p>}
